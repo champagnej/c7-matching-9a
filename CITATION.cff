@@ -5,6 +5,6 @@ title: "Conditional supply schedules for the Shannon capacity of the seven-cycle
 authors:
   - family-names: Champagne
     given-names: Jason
-version: "Champagne2026-9a-v7"
+version: "Champagne2026-9a-v8"
 date-released: 2026-12-21
 repository-code: "https://github.com/champagnej/c7-matching-9a"
