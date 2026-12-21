@@ -667,3 +667,26 @@
    int cubes = argc == 2 && strcmp(argv[1], "--cubes") == 0;
    assert(argc == 1 || cubes);
    uint32_t fields[3];
+--- a/matching/search.py
++++ b/matching/search.py
+@@ -339,17 +339,17 @@
+         for c in (j for j,w in enumerate(rows.width) if w==k):
+             val = scores@costs[c]
+             known = model.menu[c]
+-            old = math.fsum(val[ix[j,*w]]*(p/PROB) for p,j,*w in known)
++            old = math.fsum(val[ix[(j,*w)]]*(p/PROB) for p,j,*w in known)
+             indices = set(np.argpartition(-val,keep)[:keep])
+             indices.update(i for i in range(2+(k>1)))
+             for p,j,*w in known:
+-                indices.add(ix[j,*w])
++                indices.add(ix[(j,*w)])
+                 if m==18 and len(w)>1:
+                     # A new colour can start with a copy of any
+                     # previous physical assignment of the other entries.
+                     domains = [(a,) if l==j else (phys(a),phys(a)+9) for l,a in enumerate(w)]
+                     for b in product(*domains):
+-                        indices.add(ix[j,*b])
++                        indices.add(ix[(j,*b)])
+             for tilt in (-.005,-.001,.001,.005):
+                 order = val*(1+tilt*lengths)
+                 indices.update(np.argpartition(-order,4)[:4])

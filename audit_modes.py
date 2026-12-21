@@ -1,0 +1,182 @@
+"""Audit of the v6 schedule using the upstream packed geometry and direct arithmetic."""
+import sys
+import os
+import json
+from collections import Counter, defaultdict
+from itertools import product
+from math import prod
+from pathlib import Path
+from hashlib import sha256
+
+if not __debug__:
+    raise RuntimeError("Run with assertions enabled")
+HERE=Path(__file__).resolve().parent
+ROOT=CHECK=Path.cwd()
+assert (ROOT/'rowvariations.py').is_file(), 'Run in the patched C7 directory'
+os.chdir(ROOT)
+sys.path.insert(0,str(ROOT/'audit'))
+source=(CHECK/'audit/bilateral.py').read_text()
+name='schedule'
+delta=json.loads((HERE/(name+'.json')).read_bytes())
+assert set(delta)-{'policies'}=={'numerator','x','u','modes'}
+ext='.exe' if os.name=='nt' else ''
+sys.argv=['bilateral.py','./allpairs'+ext,'./bilateral'+ext,str(HERE/'base.json'),str(HERE/(name+'-totals.json'))]
+assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='740d825d1f8e507f9ec38e124fa9b271f662af3afd7065075007f3f3a181c496'
+P=10**42
+G=10**45
+bridge=defaultdict(list)
+for c,k,l,n in delta['modes']:
+    assert type(n) is int and n>0 and (k,l) not in [(p,q) for p,q,m in bridge[c]]
+    bridge[c].append((k,l,n))
+graph={(0,1),(0,3),(1,4),(2,3),(2,4)}
+
+def conservative_pairs(hist,states,touch):
+    loc=[defaultdict(int) for _ in range(3)]
+    masks=[0]*5
+    for i,(b,row,_) in enumerate(hist):
+        masks[b]|=1<<i
+        for s,v in enumerate(row):loc[s][v]|=1<<i
+    compatible=[{v:sum(mask for u,mask in allstates.items() if touch(u,v))
+                  for v in allstates} for allstates in loc]
+    possible=[sum(mask for d,mask in enumerate(masks) if d==b or tuple(sorted((b,d))) in graph) for b in range(5)]
+    for i,(b,row,_) in enumerate(hist):
+        prev=possible[b]&((1<<i)-1)
+        for s,v in enumerate(row):prev&=compatible[s][v]
+        while prev:
+            first=prev&-prev
+            prev-=first
+            yield i,first.bit_length()-1
+
+def components(hist,states,edges):
+    # Independent BFS on physical occurrences, ignoring the plan's policy sharing.
+    marks=[{s:states[v][5] for s,v in enumerate(row) if states[v][5]} for b,row,_ in hist]
+    neighbors={(i,s):set() for i,tags in enumerate(marks) for s in tags}
+    for i,j in edges:
+        slot,=[s for s,a in marks[i].items() if marks[j].get(s)==-a]
+        neighbors[i,slot].add((j,slot))
+        neighbors[j,slot].add((i,slot))
+    seen={}
+    groups=[]
+    for start in sorted(neighbors):
+        if start in seen:continue
+        group=[]
+        queue=[start]
+        while queue:
+            item=queue.pop()
+            if item in seen:continue
+            seen[item]=len(groups)
+            group.append(item)
+            queue.extend(neighbors[item])
+        groups.append(sorted(group))
+    assert len(groups)==594
+    return marks,groups,seen
+
+def audit_structure(hist,S,touch,p,tables,unpack):
+    edges=list(conservative_pairs(hist,S,touch))
+    assert len(edges)==11766
+    marks,groups,cls=components(hist,S,edges)
+    policy={(i,s):h for i,tags in enumerate(marks) for s,h in zip(tags,p['left'][i],strict=True)}
+    connected={}
+    manifest={}
+    for c,branches in bridge.items():
+        members=groups[c]
+        assert len(members)==20
+        assert all(s==2 and s not in p['order'][i] for i,s in members)
+        assert len({policy[i,s] for i,s in members})==1
+        r,=[i for i,s in members if len(marks[i])==1]
+        H={cls[i,0] for i,s in members if i!=r}
+        h,=H
+        ph,={policy[i,0] for i,s in groups[h]}
+        assert all(s==0 and p['order'][i][0]==0 for i,s in groups[h])
+        free=S[hist[r][1][0]]
+        while free[1]:
+            assert len(free[1])==1 and len(free[1][0])==2
+            free=S[free[1][0][0]]
+        assert free[2][0]=='*' and free[0]>=abs(marks[groups[h][0][0]][0])
+        marginal={k:n for n,j,k in p['policies'][ph] if j==-1}
+        assert sum(marginal.values())==P
+        for k,l,n in branches:
+            assert k in marginal and l in list(range(1,19))+list(range(101,119))
+            assert ((l%100-1)%9+1)==abs(marks[r][2])
+            marginal[k]-=n
+        assert min(marginal.values())>=0
+        for i,s in members:
+            assert i not in connected and p['order'][i]==([] if i==r else [0])
+            assert marks[i].keys()==({2} if i==r else {0,2})
+            connected[i]=(c,h,r,ph,marginal)
+        manifest[c]=dict(first=h,policy=ph,rows=[i for i,s in members],singleton=r)
+    def views(i,on):
+        rs={(s,cls[i,s],a) for s,a in marks[i].items() if s not in p['order'][i]}
+        seq=[(s,cls[i,s],marks[i][s]) for s in p['order'][i]]
+        if i not in connected or connected[i][0] not in on:return [(rs,seq)]
+        c,h,r,ph,marginal=connected[i]
+        end=(2,c,marks[i][2])
+        assert rs=={end}
+        if i==r:
+            width=abs(marks[groups[h][0][0]][0])
+            return [(set(),[(0,h,sgn*width),end]) for sgn in (-1,1)]
+        return [(set(),seq+[end])]
+    def valid(v,w):
+        a,S=v
+        b,T=w
+        if any((s,c,-role) in b for s,c,role in a):return True
+        for x,y in zip(S,T):
+            if x!=y:return x[:2]==y[:2] and x[2]==-y[2]
+        return False
+    total=0
+    for i,j in edges:
+        relevant=sorted({connected[z][0] for z in (i,j) if z in connected})
+        for mask in range(1<<len(relevant)):
+            on={c for b,c in enumerate(relevant) if mask>>b&1}
+            for X,Y in product(views(i,on),views(j,on)):
+                assert valid(X,Y)
+                total+=1
+    for c,info in manifest.items():
+        assert valid(*views(info['singleton'],{c}))
+    print('BFS class reconstruction, linked comparisons',len(edges),'conditional views',total,'within rows',len(manifest))
+    # Regroup packed left polynomials after extracting the affected rows.
+    L,R=tables
+    extras=[defaultdict(int) for _ in range(5)]
+    for i,(c,h,r,ph,marginal) in connected.items():
+        b,row,_=hist[i]
+        a=int(marks[i][2]>0)
+        d=((policy[i,2],a),)
+        seq=() if i==r else ((ph,int(marks[i][0]>0)),)
+        num=prod(S[v][4] for v in row)
+        single=unpack(num,70)
+        reduced=Counter(L[b][seq,d])
+        reduced.subtract(single)
+        assert min(reduced.values())>=0
+        if +reduced:L[b][seq,d]=dict(+reduced)
+        else:del L[b][seq,d]
+        def add(sig,requests,w):
+            if w:extras[b][(('joint',w,sig),),requests]+=num
+        if i==r:add((),d,sum(marginal.values()))
+        else:
+            for k,n in marginal.items():add(((k,seq[0][1]),),d,n)
+        for k,l,n in bridge[c]:
+            for a0 in (0,1) if i==r else (seq[0][1],):
+                add(((k,a0),(l,a)),(),n)
+    for b,terms in enumerate(extras):
+        for key,v in terms.items():
+            assert key not in L[b]
+            L[b][key]=unpack(v,70)
+    (HERE/(name+'-rows.json')).write_text(json.dumps(manifest,sort_keys=True,indent=2)+'\n')
+
+def insert_once(s,old,new):
+    assert s.count(old)==1
+    return s.replace(old,new)
+
+source=insert_once(source,'    spec,physical=check_policies(plan)',"""    plan.update(delta)
+    spec,physical=check_policies(plan)""")
+source=insert_once(source,'        output.append(tables)','        if side==0:left_history=hist\n        output.append(tables)')
+source=insert_once(source,'    return output',"""    audit_structure(left_history,S,touch,plan,output,unpack)
+    return output""")
+source=insert_once(source,'            assert all(places[h] for h in S)',"""            if S and S[0][0]=='joint':
+                (_,w,sig),=S
+                assert 0<w<=P
+                yield sig,A,x*(G//P)*w
+                continue
+            assert all(places[h] for h in S)""")
+namespace=dict(__file__=str(ROOT/'audit/bilateral.py'),__name__='__main__',delta=delta,audit_structure=audit_structure)
+exec(compile(source,str(CHECK/'audit/bilateral.py'),'exec'),namespace)
