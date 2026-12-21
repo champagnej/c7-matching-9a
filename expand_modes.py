@@ -17,7 +17,7 @@ delta=json.loads((HERE/(name+'.json')).read_bytes())
 assert set(delta)-{'policies'}=={'numerator','x','u','modes'}
 manifest=json.loads((HERE/(name+'-rows.json')).read_bytes())
 sys.argv=['spread.py','--plan',str(HERE/'base.json'),'--claim',str(HERE/(name+'-totals.json'))]
-assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='740d825d1f8e507f9ec38e124fa9b271f662af3afd7065075007f3f3a181c496'
+assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='e2326c9e1f2b4e7588ab047cc6a2d3f89bd3f62a8706473c9ea1f7372051fe29'
 source=(CHECK/'audit/spread.py').read_text()
 renamed={}
 for c,item in manifest.items():

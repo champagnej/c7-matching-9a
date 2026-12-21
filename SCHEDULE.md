@@ -1,6 +1,6 @@
 # Correlated matching at free prefixes
 
-Use the v6 base.json input and the local tables of Abdul-Hadi's matching construction with 36 pools. Keep its physical templates, checks on joint words, left and right blocks, and lists of request instructions. Allow new normalized weights on these lists. The structural change is the distribution of offered places at certain left rows. The following argument concerns a fixed input passing the conditions below. The optimization that produced that input plays no part in the proof.
+Use the v7 base.json input and the local tables of Abdul-Hadi's matching construction with 36 pools. Keep its physical templates, checks on joint words, left and right blocks, and lists of request instructions. Allow new normalized weights on these lists. The structural change is the distribution of offered places at certain left rows. The following argument concerns a fixed input passing the conditions below. The optimization that produced that input plays no part in the proof.
 
 ## Reconstruction and hypothesis
 

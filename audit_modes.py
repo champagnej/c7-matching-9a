@@ -21,7 +21,7 @@ delta=json.loads((HERE/(name+'.json')).read_bytes())
 assert set(delta)-{'policies'}=={'numerator','x','u','modes'}
 ext='.exe' if os.name=='nt' else ''
 sys.argv=['bilateral.py','./allpairs'+ext,'./bilateral'+ext,str(HERE/'base.json'),str(HERE/(name+'-totals.json'))]
-assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='740d825d1f8e507f9ec38e124fa9b271f662af3afd7065075007f3f3a181c496'
+assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='e2326c9e1f2b4e7588ab047cc6a2d3f89bd3f62a8706473c9ea1f7372051fe29'
 P=10**42
 G=10**45
 bridge=defaultdict(list)
