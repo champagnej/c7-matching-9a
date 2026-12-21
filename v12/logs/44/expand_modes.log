@@ -1,0 +1,6 @@
+independent tables [579, 483, 448, 483, 395] [431, 339, 264, 339, 259] 382 2535
+independent per-word mask expansion 34
+positive coarse choices 1615574 expanded count J 48157805057 repeated in one or both blocks 10532136430
+Z digest 3283f2bc9bc7a9c26ede35293f28a5b977db0be8fbe4c1cfe88798ea14cbf56c gain floor 233423841948513627964839 where [()]
+P* 48157806103 D(L,R) upper 9.03616252e-32 logW/S lower 99999988227.0 n/S upper 4200000000000000000000006300
+PASS expansion by block, 72 equalities, finite endpoints, 21 direct inequalities

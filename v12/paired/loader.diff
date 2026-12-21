@@ -1,0 +1,52 @@
+diff --git a/trial45/schedule_base.py b/paired/schedule_base.py
+index 9b20ea2..fcbe030 100644
+--- a/trial45/schedule_base.py
++++ b/paired/schedule_base.py
+@@ -31,7 +31,7 @@ def read(path):
+     return json.loads(path.read_bytes())
+ 
+ plan=read(HERE/"base.json")
+-assert sha256((HERE/"base.json").read_bytes()).hexdigest()=="c8363c57118cefccb6a9e10120eb51618f01ff6c548fdd643a4b70be825cbe70"
++assert sha256((HERE/"base.json").read_bytes()).hexdigest()=="373817a02b2f2459c5ad168755d023471d3679426662dcfbf1038fa6fdbe777b"
+ Z=v4.PROB
+ assert (v4.G,Z,v4.DEN)==(10**45,10**42,10**30)
+ types=v4.TYPES
+@@ -61,9 +61,9 @@ assert len({tuple(s) for s,W in plan['custom']})==len(plan['custom'])
+ books=v4.revised_books(doc,v4.private(doc['auxiliary'],frames,plan['private']),sides,need,ordinary)
+ for dims,W in custom:
+     sh=tuple(dims)
+-    assert len(sh)==4 and sh in need and W
+-    assert all(len(w)==4 and all(c in 'ABDFHNVWXYZJK' or (c=='*' and k>18) for c,k in zip(w,sh)) for w in W)
+-    books.update(list_books(folded,{4:W},{sh}))
++    assert len(sh) in (3,4) and sh in need and W
++    assert all(len(w)==len(sh) and all(c in 'ABDFHNVWXYZJK' or (c=='*' and k>18) for c,k in zip(w,sh)) for w in W)
++    books.update(list_books(folded,{len(sh):W},{sh}))
+ value=v4.substitute(g,closed,books)
+ weights=[v4.times(*(value(s,t) for s,t in enumerate(rr))) for rr,_,_ in rows.right]
+ from rowvariations import primary_inputs
+diff --git a/trial45/audit_modes.py b/paired/audit_modes.py
+index 064b46f..46c9e1e 100644
+--- a/trial45/audit_modes.py
++++ b/paired/audit_modes.py
+@@ -21,7 +21,7 @@ delta=json.loads((HERE/(name+'.json')).read_bytes())
+ assert set(delta)-{'policies','variants'}=={'numerator','x','u','modes'}
+ ext='.exe' if os.name=='nt' else ''
+ sys.argv=['bilateral.py','./allpairs'+ext,'./bilateral'+ext,str(HERE/'base.json'),str(HERE/(name+'-totals.json'))]
+-assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='c8363c57118cefccb6a9e10120eb51618f01ff6c548fdd643a4b70be825cbe70'
++assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='373817a02b2f2459c5ad168755d023471d3679426662dcfbf1038fa6fdbe777b'
+ P=10**42
+ G=10**45
+ bridge=defaultdict(list)
+diff --git a/trial45/expand_modes.py b/paired/expand_modes.py
+index 6ccccb0..a04467c 100644
+--- a/trial45/expand_modes.py
++++ b/paired/expand_modes.py
+@@ -17,7 +17,7 @@ delta=json.loads((HERE/(name+'.json')).read_bytes())
+ assert set(delta)-{'policies','variants'}=={'numerator','x','u','modes'}
+ manifest=json.loads((HERE/(name+'-rows.json')).read_bytes())
+ sys.argv=['spread.py','--plan',str(HERE/'base.json'),'--claim',str(HERE/(name+'-totals.json'))]
+-assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='c8363c57118cefccb6a9e10120eb51618f01ff6c548fdd643a4b70be825cbe70'
++assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='373817a02b2f2459c5ad168755d023471d3679426662dcfbf1038fa6fdbe777b'
+ source=(CHECK/'audit/spread.py').read_text()
+ renamed={}
+ for c,item in manifest.items():

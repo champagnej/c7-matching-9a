@@ -1,0 +1,15 @@
+ten 137987072 134753 27512
+physical pairs 63369790
+all pairs of equal widths 7578 separated 2786 nodes by width [(1, 66), (2, 36), (3, 61), (4, 44), (5, 42), (6, 39), (7, 17), (8, 18), (9, 17)]
+all pairs of equal widths 10135 separated 3391 nodes by width [(1, 66), (2, 52), (3, 75), (4, 52), (5, 48), (6, 43), (7, 19), (8, 20), (9, 19)]
+closed positions {1: 6055, 0: 274} start 16
+states 1444 internal tests 695
+independent C pair scan 0 [12863700, 0, 348, 3300, 6210, 1908] required 12875466 tables [474, 432, 346, 432, 344]
+independent C pair scan 1 [12246984, 5338, 919, 5223, 0, 0] required 12258464 tables [431, 339, 264, 339, 259]
+packed right comparisons {'common': 11374, 'removed': 72, 'even': 34}
+BFS class reconstruction, linked comparisons 11766 conditional views 12654 within rows 24
+joint lists 381 282 classes 2533 1805
+independent conditional products checked 34
+choices 1615574 expanded 48976824091 balances 72
+total SHA-256 b080f6a99c72719af67ae6f7314ef35930e901596ae95849a26d0c491a0d7055
+PASS 3258852338971210000000000000000 1045 gain floors 276192978100721937111814 ((118, 0),)

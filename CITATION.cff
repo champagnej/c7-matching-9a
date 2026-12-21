@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "Please cite this version if you build on the schedule or use its certificate."
 type: software
-title: "Role-dependent supply schedules for the Shannon capacity of the seven-cycle"
+title: "Coordinated changes of separating coordinates in a matching construction for the seven-cycle"
 authors:
   - family-names: Champagne
     given-names: Jason
-version: "Champagne2026-9a-v11"
+version: "Champagne2026-9a-v12"
 date-released: 2026-12-21
 repository-code: "https://github.com/champagnej/c7-matching-9a"
