@@ -17,7 +17,7 @@ delta=json.loads((HERE/(name+'.json')).read_bytes())
 assert set(delta)-{'policies','variants'}=={'numerator','x','u','modes'}
 manifest=json.loads((HERE/(name+'-rows.json')).read_bytes())
 sys.argv=['spread.py','--plan',str(HERE/'base.json'),'--claim',str(HERE/(name+'-totals.json'))]
-assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='526e1abd3523d0363203f15d11db803f08b965504756a3dfa1c8636fba262b24'
+assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='f3f3b951aca6a0668f3306a5f06d151f9f9873c4150bc3226ae7408239d64fdb'
 source=(CHECK/'audit/spread.py').read_text()
 renamed={}
 for c,item in manifest.items():
@@ -139,4 +139,27 @@ def spread(source):
 
 source=spread(source)
 namespace=dict(__name__='__main__',__file__=str(ROOT/'audit/spread.py'),events=events,renamed=renamed,delta=delta)
+import json as _j
+changes=_j.loads((HERE/'separator.json').read_bytes())
+assert len(changes)==len({a[0] for a in changes})==612
+assert _j.loads((HERE/'schedule.json').read_bytes())['policies'][37]==[[10**42,0,-2]]
+mods={i:(h,r,d) for i,h,r,d in changes}
+
+once('for left,total in ((True,L),(False,R)):', 'right_index=-1'+chr(10)+'for left,total in ((True,L),(False,R)):')
+once('            if left and original in renamed:', '''            if not left:right_index+=1
+            if not left and right_index in mods:
+                h,r,d=mods[right_index]
+                k=1 if h==6 else 2
+                assert not sig and original not in shared and tags[0]==(k,r) and demand[0]==(h,r)
+                if d==37 and r:continue
+                extra={0:1}
+                if d:demand=((d,r),)+demand[1:]
+                else:
+                    demand=demand[1:]
+                    coeff=sum(322**(k-s)*45**s*__import__('math').comb(k,s) for s in range(r,k+1,2))
+                    extra={k:coeff}
+                store[sig,demand].update(poly(extra,*(side[x] for x in chosen)))
+            elif left and original in renamed:''')
+namespace.update(mods=mods)
+
 exec(compile(source,str(CHECK/'audit/spread.py'),'exec'),namespace)

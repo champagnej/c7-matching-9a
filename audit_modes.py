@@ -21,7 +21,7 @@ delta=json.loads((HERE/(name+'.json')).read_bytes())
 assert set(delta)-{'policies','variants'}=={'numerator','x','u','modes'}
 ext='.exe' if os.name=='nt' else ''
 sys.argv=['bilateral.py','./allpairs'+ext,'./bilateral'+ext,str(HERE/'base.json'),str(HERE/(name+'-totals.json'))]
-assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='526e1abd3523d0363203f15d11db803f08b965504756a3dfa1c8636fba262b24'
+assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='f3f3b951aca6a0668f3306a5f06d151f9f9873c4150bc3226ae7408239d64fdb'
 P=10**42
 G=10**45
 bridge=defaultdict(list)
@@ -252,4 +252,48 @@ def spread(source):
 
 source=packed(source)
 namespace=dict(__file__=str(ROOT/'audit/bilateral.py'),__name__='__main__',delta=delta,audit_structure=audit_structure)
+import json as _j
+changes=_j.loads((HERE/'separator.json').read_bytes())
+assert len(changes)==len({a[0] for a in changes})==612
+assert _j.loads((HERE/'schedule.json').read_bytes())['policies'][37]==[[10**42,0,-2]]
+mods={i:(h,r,d) for i,h,r,d in changes}
+
+def parity_pairs(hist,S,touch):
+    counts=Counter()
+    def tag(i,s):
+        old=hist[i][2][2+s]
+        if i in mods and s==0:
+            h,r,d=mods[i]
+            assert old==(h+1)*(2*r-1)
+            return (d+1)*(2*r-1) if d else (10001+abs(S[hist[i][1][0]][5]))*(2*r-1)
+        return old
+    for i,j in conservative_pairs(hist,S,touch):
+        if any(mods.get(z)==(39,1,37) for z in (i,j)):counts['removed']+=1
+        elif any(tag(i,s)!=0 and tag(i,s)==-tag(j,s) for s in range(3)):counts['common']+=1
+        else:
+            p,q=sorted((i,j),key=lambda z:tag(z,0))
+            assert p in mods and mods[p][1:]==(0,0)
+            assert S[hist[p][1][0]][5]==-S[hist[q][1][0]][5]<0
+            counts['even']+=1
+    assert len(hist)==6189 and sum(counts.values())==11480 and counts['even']==34
+    print('packed right comparisons',dict(counts),flush=True)
+source=insert_once(source,'                bins[inputs,jobs]+=prod(S[x][4] for x in row)', '''                raw=prod(S[x][4] for x in row)
+                if side==1 and len(hist) in mods:
+                    h,r,d=mods[len(hist)]
+                    k=1 if h==6 else 2
+                    assert original not in paired and slots[0]==0 and jobs[0]==(h,r)
+                    assert S[row[0]][5]==(2*r-1)*k and h in (6,39)
+                    assert d in ((76,0) if h==6 else (37,0))
+                    if d:
+                        assert keys[d]==(False,k)
+                        jobs=((d,r),)+jobs[1:]
+                        if d==37 and r:raw=0
+                    else:
+                        jobs=jobs[1:]
+                        coeff=((322,45),(322*322+45*45,2*322*45))[k-1][r]
+                        raw=(raw*coeff)<<(1024*k)
+                if raw:bins[inputs,jobs]+=raw''')
+source=insert_once(source,'        if side==0:left_history=hist','        if side==0:left_history=hist'+chr(10)+'        else:parity_pairs(hist,S,touch)')
+namespace.update(mods=mods,parity_pairs=parity_pairs)
+
 exec(compile(source,str(CHECK/'audit/bilateral.py'),'exec'),namespace)

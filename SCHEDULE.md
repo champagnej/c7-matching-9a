@@ -1,6 +1,6 @@
 # Correlated matching at free prefixes
 
-For v9 apply [the omission argument](OMISSION.md) to ordinary requests. Use the supplied base.json input and the local tables of Abdul-Hadi's matching construction with 36 pools. Keep its physical templates, checks on joint words, left and right blocks, and lists of request instructions. Allow new normalized weights on these lists. The structural change is the distribution of offered places at certain left rows. The following argument concerns a fixed input passing the conditions below. The optimization that produced that input plays no part in the proof.
+For v10 apply [the omission argument](OMISSION.md) to ordinary requests. Use the supplied base.json input and the local tables of Abdul-Hadi's matching construction with 36 pools. Keep its physical templates, checks on joint words, left and right blocks, and lists of request instructions. Allow new normalized weights on these lists. The structural change is the distribution of offered places at certain left rows. The following argument concerns a fixed input passing the conditions below. The optimization that produced that input plays no part in the proof.
 
 ## Reconstruction and hypothesis
 
@@ -34,4 +34,4 @@ The finite constants L=R=10^40, h=10^24, copy size 2100 and 36 pools suffice. At
 
 ## Scope
 
-This proof relies on the v4 base geometry and the v5 right-row exchange, the updated separated lists, and the upstream matching and conversion lemmas. It extends the local tests and numerical certificate format. The per-class supply choices above need the shared schedule. Independently choosing a fresh direction at each row occurrence would invalidate the comparison.
+This proof relies on the v4 base geometry and the supplied right-row changes with [parity separation](SEPARATOR.md), the updated separated lists, and the upstream matching and conversion lemmas. It extends the local tests and numerical certificate format. The per-class supply choices above need the shared schedule. Independently choosing a fresh direction at each row occurrence would invalidate the comparison.

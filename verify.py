@@ -1,5 +1,12 @@
 """Integer replay of the conditional schedule on the pinned base."""
 from schedule_base import *
+import json as _j
+changes=_j.loads((HERE/'separator.json').read_bytes())
+assert len(changes)==len({a[0] for a in changes})==612
+assert _j.loads((HERE/'schedule.json').read_bytes())['policies'][37]==[[10**42,0,-2]]
+import schedule_base as sb
+from diamond_right_edit import transform
+right=sb.right=transform(sb,changes)
 from fractions import Fraction
 from math import gcd
 from itertools import combinations
