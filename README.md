@@ -8,6 +8,7 @@ The three local arithmetic checks agree. Independent review of the matching argu
 
 ## Evidence and reproducibility
 
+- [Reusable search procedure](v12/REUSE.md) with a Python implementation and a machine-readable inventory of 177 feasible edits
 - [Research note](v12/PAPER.md) with a worked example, the separation criterion and the scope of the claim
 - [Table of all 44 changes](v12/paired/exchanges.tsv) and [changes to the verification programs](v12/paired/loader.diff)
 - [Numerical comparisons](v12/GAINS.md) and [experimental record](v12/EXPERIMENTS.md)
@@ -19,7 +20,12 @@ The following commands require Python 3.10 or later and its standard library. Th
 cd v12
 python -B check_exchange.py paired
 python -B test_pairs.py
+python -B search_pairs.py > candidates.json
 ```
+
+## Citation
+
+Jason Champagne (2026). *Coordinated changes of separating coordinates in a matching construction for the seven-cycle*. Champagne2026-9a-v12. [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
 
 ## Version history and attribution
 

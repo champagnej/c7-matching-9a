@@ -32,6 +32,8 @@ See the [recursive construction of J and K](METHOD.md) and the [changes to the v
 
 ## 3. Computational verification
 
+The [enumeration procedure](REUSE.md) recovers 177 feasible substitutions on the stated inventory of 243 lists, including all 44 used in the proposed construction. In 149 of these substitutions, introducing N restores a comparison with an unchanged row. The [candidate data](feasible.json) include the original and replacement rows and the corresponding separating columns. These counts measure local feasibility. The numerical claim concerns only the combined selection and fitted schedule.
+
 From this packet run the following with Python 3.10 or later.
 
 ```sh
