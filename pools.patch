@@ -1,0 +1,253 @@
+--- a/matching/bilateral.py
++++ b/matching/bilateral.py
+@@ -19,7 +19,7 @@
+ from raw import times
+ from flow import PROB, G, scale, cross, valuation
+ 
+-TYPES=tuple(product(range(1,19),range(2)))
++TYPES=tuple(product(list(range(1,19))+list(range(101,119)),range(2)))
+ ZERO=(0,)*(1+len(TYPES))
+ ONE=(1,)+ZERO[1:]
+ LINKS=((0,0),(1,2),(2,3),(3,4),(4,1))
+@@ -68,7 +68,7 @@
+ 
+ def physical(b,variants):
+     if len(b)==1:return b
+-    return tuple(t if variants and t>=19 else width(t) for t in b)
++    return tuple(width(t-100) if 101<=t<=118 else t if variants and t>=19 else width(t) for t in b)
+ 
+ 
+ def decode(plan):
+@@ -80,7 +80,7 @@
+     specs=[]
+     required=set()
+     variants=plan.get('private',[])
+-    check(len(variants)<=512,'number of private tables')
++    check(len(variants)<=82,'number of private tables')
+     limit=18+len(variants) if variants else 27
+     for policy in plan['policies']:
+         check(0<len(policy)<=512 and sum(a[0] for a in policy)==PROB,'probability')
+@@ -91,15 +91,15 @@
+             check((j,*b) not in used,'repeated alternative')
+             used.add((j,*b))
+             if j==-1:
+-                check(len(b)==1 and 1<=b[0]<=18,'supplier')
+-                k=width(b[0])
++                check(len(b)==1 and (1<=b[0]<=18 or 101<=b[0]<=118),'supplier')
++                k=width(b[0]-100 if b[0]>100 else b[0])
+             else:
+                 check(0<=j<len(b)<=4,'distinguished entry')
+                 if len(b)==1:
+                     check(-9<=b[0]<=-1 or 1<=b[0]<=9 or 11<=b[0]<=18,'singleton')
+                     k=width(abs(b[0]))
+                 else:
+-                    check(all(1<=t<=limit for t in b) and b[j]<=9,'pool order')
++                    check(all(1<=t<=limit or 101<=t<=118 for t in b) and b[j]<=9,'pool order')
+                     k=b[j]
+                 required.add(physical(tuple(b),variants))
+             spec.add((j==-1,k))
+@@ -190,7 +190,7 @@
+         check(0<=a<3 and 0<=b<3 and a!=b,'paired slots')
+         check(0<=j<len(w)<=4 and 0<=k<len(w) and j!=k,
+               'paired instructions')
+-        check(all(1<=v<=18+len(plan['private']) for v in w) and max(w[j],w[k])<=9,
++        check(all(1<=v<=18+len(plan['private']) or 101<=v<=118 for v in w) and max(w[j],w[k])<=9,
+               'paired widths')
+         need.add(physical(tuple(w),plan['private']))
+         check(len(record['rows'])>0,'empty pairing')
+@@ -314,7 +314,7 @@
+             # Entries above 18 have dedicated local coordinates. Their
+             # weights are already in p and they consume no parent mark.
+             for roles,p in joint[physical(tuple(b),plan.get("private"))].items():
+-                used=tuple((v,a) for d,(v,a) in enumerate(zip(b,roles,strict=True)) if d!=j and v<=18)
++                used=tuple((v,a) for d,(v,a) in enumerate(zip(b,roles,strict=True)) if d!=j and (v<=18 or 101<=v<=118))
+                 cost=n*wt(p)*prod(prices[r] for r in used)//(PROB*DEN**len(used))
+                 check(cost>0,'request rounding')
+                 requests[h,roles[j]].append(scale(cost,(1,)+tuple(used.count(t) for t in TYPES)))
+@@ -323,7 +323,7 @@
+         for r,poly in joint[physical(tuple(w),plan['private'])].items():
+             tag=1+r[k] if r[j] else 0
+             used=tuple((v,a) for d,(v,a) in enumerate(zip(w,r,strict=True))
+-                       if d not in (j,k) and v<=18)
++                       if d not in (j,k) and (v<=18 or 101<=v<=118))
+             cost=wt(poly)*prod(prices[t] for t in used)//DEN**len(used)
+             check(cost>0,'paired request rounding')
+             requests[h,tag].append(scale(cost,(1,)+tuple(used.count(t) for t in TYPES)))
+--- a/audit/bilateral.py
++++ b/audit/bilateral.py
+@@ -17,7 +17,7 @@
+ G=10**45
+ DEN=10**30
+ P=10**42
+-T=list(product(range(1,19),range(2)))
++T=list(product((list(range(1,19))+list(range(101,119))),range(2)))
+ 
+ 
+ def extras(plan,doc,frames):
+@@ -105,6 +105,7 @@
+     actions={}
+     variants=plan.get('private',[])
+     assert len(variants)<=512
++    assert len(variants)<=82
+     limit=18+len(variants) if variants else 27
+     policies=plan['policies']
+     assert 0<len(policies)<=192
+@@ -115,17 +116,17 @@
+             assert n>0 and all(type(i)==int for i in [n,j,*w])
+             if j==-1:
+                 k,=w
+-                assert k in range(1,19)
++                assert k in (list(range(1,19))+list(range(101,119)))
+             else:
+                 assert 0<=j<len(w)<=4
+                 if len(w)>1:
+-                    assert min(w)>0 and max(w)<=limit and w[j]<=9
+-                    actions[tuple(w)]=tuple(m if m>=19 and variants else 1+(m-1)%9 for m in w)
++                    assert min(w)>0 and all(k<=limit or 101<=k<=118 for k in w) and w[j]<=9
++                    actions[tuple(w)]=tuple(1+(m-101)%9 if m>=101 else m if m>=19 and variants else 1+(m-1)%9 for m in w)
+                 else:
+                     assert -9<=w[0]<0 or 0<w[0]<10 or 11<=w[0]<=18
+                     actions[tuple(w)]=tuple(w)
+                 k=abs(w[j])
+-            kinds.add((j==-1,k-9 if k>9 else k))
++            kinds.add((j==-1,(k-101)%9+1 if k>=101 else k-9 if k>9 else k))
+         it,=kinds
+         inventory.append(it)
+     assert len(policies)+len(plan.get('couplings',[]))<=192
+@@ -135,8 +136,8 @@
+         assert all(type(i)is int for i in [u,v,s,t,*z])
+         assert {u,v}<=set(range(3)) and u!=v
+         assert 0<=s<len(z)<=4 and 0<=t<len(z) and s!=t
+-        assert 1<=min(z)<=max(z)<=limit and z[s]<=9 and z[t]<=9
+-        actions[tuple(z)]=tuple(x if x>=19 else 1+(x-1)%9 for x in z)
++        assert 1<=min(z) and all(k<=limit or 101<=k<=118 for k in z) and z[s]<=9 and z[t]<=9
++        actions[tuple(z)]=tuple(1+(x-101)%9 if x>=101 else x if x>=19 else 1+(x-1)%9 for x in z)
+     return inventory,actions
+ 
+ 
+@@ -309,7 +310,7 @@
+         assert cutoff**100>(3258851396575*10**18)**100+DEN**100
+     if 'quartets' in plan:
+         assert plan['quartets']==2 and cutoff**100>(3258851873685*10**18)**100+DEN**100
+-    assert len(plan['x'])==len(plan['u'])==36
++    assert len(plan['x'])==len(plan['u'])==72
+     price=dict(zip(T,plan['x']))
+     u=dict(zip(T,plan['u']))
+     assert all(type(k) is int and 0<k<2*DEN for k in plan['x']+plan['u'])
+@@ -327,7 +328,7 @@
+                 for a in range(2):places[g,a].append(((w[0],a),n*1000))
+                 continue
+             for roles,d in books[tuple(w)].items():
+-                rest=[(k,a) for i,(k,a) in enumerate(zip(w,roles,strict=True)) if i!=j and k<19]
++                rest=[(k,a) for i,(k,a) in enumerate(zip(w,roles,strict=True)) if i!=j and (k<19 or k>=101)]
+                 num=n*wt(d)*prod(price[k] for k in rest)//(P*DEN**len(rest))
+                 assert num>0
+                 group=g,roles[j]
+@@ -339,14 +340,14 @@
+         f,g,*z=record['query']
+         for roles,d in books[tuple(z)].items():
+             group=(h,0 if roles[f]==0 else 1+roles[g])
+-            rest=Counter((c,r)for i,(c,r)in enumerate(zip(z,roles,strict=True))if i!=f and i!=g and c<=18)
++            rest=Counter((c,r)for i,(c,r)in enumerate(zip(z,roles,strict=True))if i!=f and i!=g and (c<=18 or c>=101))
+             num=wt(d)*prod(price[c]**n for c,n in rest.items())//DEN**sum(rest.values())
+             assert num>0
+             pay[group]+=num
+             alternatives[group]+=1
+             for i,n in rest.items():need[group][i]+=n*num
+     basis=[int(w,16) for w in claim['basis']]
+-    assert len(basis)==37 and basis[0]>0
++    assert len(basis)==73 and basis[0]>0
+     offset=dict(zip(T,basis[1:],strict=True))
+     def multiplier(sig):
+         assert len(sig)<=2
+--- a/audit/spread.py
++++ b/audit/spread.py
+@@ -26,7 +26,7 @@
+ edits={(j,s):z for j,s,z in json.loads(Path('matching/slots.json').read_bytes())}
+ cert['total']=int(cert['total'],16)
+ for k in ('demand','basis'):cert[k]=[int(x,16) for x in cert[k]]
+-def width(k):return (k-1)%9+1
++def width(k):return ((k-101) if k>=101 else (k-1))%9+1
+ f=a['factors']
+ S1,S2,S3,S4,S5,S6,S7=f[:7]
+ m=7**5
+@@ -145,9 +145,9 @@
+ 
+ def select(k,u):
+     if u=='*':
+-        assert k>18 and p['quartets']==2
++        assert 18<k<101 and p['quartets']==2
+         return ({0:1},{})
+-    if k<19 or not p.get('private'):return roles(T[width(k)][u])
++    if k<19 or k>=101 or not p.get('private'):return roles(T[width(k)][u])
+     return (plus(roles(T[k][u])),{})
+ lists={tuple(r[2:]) for group in p['policies'] for r in group if r[1]>=0}
+ shared={}
+@@ -157,7 +157,7 @@
+     assert all(type(j) is int for j in (s,t,v,w,*A))
+     assert 0<=v<len(A)<=4 and 0<=w<len(A) and v!=w
+     assert s!=t and {s,t}<=set(range(3))
+-    assert max(A[v],A[w])<=9 and 0<min(A)<=max(A)<=18+len(p['private'])
++    assert max(A[v],A[w])<=9 and 0<min(A) and all(k<=18+len(p['private']) or 101<=k<=118 for k in A)
+     lists.add(tuple(A))
+     assert record['rows']
+     for row in record['rows']:
+@@ -189,7 +189,7 @@
+         if 'quartets' in p and len(w)==4:
+             assert p['quartets']==2
+             diff={'VVNV':'HVFV'}
+-            diff.update({'HADH':'','VADB':'VAD*'} if w[3]>18 else
++            diff.update({'HADH':'','VADB':'VAD*'} if 18<w[3]<101 else
+                         {'NVNA':'NVFA','ZVVV':'NVHV'})
+             assert set(diff)<=set(rows)
+             rows=[diff.get(x,x) for x in rows if diff.get(x,x)]
+@@ -275,7 +275,7 @@
+     direct=G*sum(n*d5**k*a5**(s-k) for k,n in z.items())//a5**s
+     assert direct==v and v>0
+     return v
+-tags=list(it.product(range(1,19),range(2)))
++tags=list(it.product((list(range(1,19))+list(range(101,119))),range(2)))
+ x=dict(zip(tags,p['x'],strict=True))
+ u=dict(zip(tags,p['u'],strict=True))
+ order=defaultdict(list)
+@@ -289,7 +289,7 @@
+             continue
+         assert 0<=j<len(w)<=4 and prob>0
+         for e,z in joint[tuple(w)].items():
+-            entries=tuple((k,r) for i,(k,r) in enumerate(zip(w,e,strict=True)) if i!=j and k<=18)
++            entries=tuple((k,r) for i,(k,r) in enumerate(zip(w,e,strict=True)) if i!=j and (k<=18 or k>=101))
+             d=mass(z)*prob*prod(x[y] for y in entries)//(P*D**len(entries))
+             assert d>0
+             order[g,e[j]].append((d,entries,(tuple(w),j,e)))
+@@ -297,7 +297,7 @@
+     j,k,*w=rec['query']
+     for roles,z in joint[tuple(w)].items():
+         key=(g,1+roles[k] if roles[j] else 0)
+-        entries=tuple((w[i],u) for i,u in enumerate(roles) if i not in (j,k) and w[i]<=18)
++        entries=tuple((w[i],u) for i,u in enumerate(roles) if i not in (j,k) and (w[i]<=18 or w[i]>=101))
+         num=mass(z)*prod(x[y] for y in entries)//D**len(entries)
+         assert num>0
+         order[key].append((num,entries,(tuple(w),j,k,roles)))
+@@ -364,11 +364,11 @@
+ assert list(gains.values())==cert['gains']
+ assert min(gains.values())>10**23
+ print('Z digest',hashlib.sha256(hex(Z).encode()).hexdigest(),'gain floor',min(gains.values()),'where',[s for s,n in gains.items() if n==min(gains.values())],flush=True)
+-# Rational upper estimates use log 19 < 3 and log 4 < 7/5.
++# Rational upper estimates use log 37 < 4 and log 4 < 7/5.
+ lg10=3; lgt=Fr(7,5)
+ L0=R0=10**40; h0=10**24; N0=10**500*Z
+ copy=2100 if closed else 1650
+-logcost=Fr(lg10,L0)+copy*(Fr(2,L0)+Fr(147456,R0))*lgt+Fr(147456,R0)*(1+41*lg10)
++logcost=Fr(4,L0)+copy*(Fr(2,L0)+Fr(294912,R0))*lgt+Fr(294912,R0)*(1+41*lg10)
+ assert logcost<Fr(1,10**31)
+ pstar=J+len(V)+1
+ fee=Fr(2*pstar*L0*(2*N0.bit_length()+200*h0),N0)
+@@ -394,7 +394,7 @@
+             3258850165564000000000000000000,3258849407268533348890148094957]:
+     assert a0>pre>3*D and 100*3**99*(a0-pre)>D and a0**100>pre**100+D**100
+ print('P*',pstar,'D(L,R) upper',float(logcost),'logW/S lower',float(lower),'n/S upper',nlimit)
+-print('PASS expansion by block, 36 equalities, finite endpoints, 21 direct inequalities')
++print('PASS expansion by block, 72 equalities, finite endpoints, 21 direct inequalities')
+ 
+ 
+ # Optional table for kernel checking the final integer calculation.

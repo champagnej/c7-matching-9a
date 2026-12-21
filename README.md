@@ -1,31 +1,51 @@
-# Branch-specific helpers for the Shannon capacity of the seven-cycle
+# Splitting the matching pools for the seven-cycle
 
-Jason Champagne · 21 December 2026 · Champagne2026-9a-v2
+Jason Champagne · 21 December 2026 · Champagne2026-9a-v3
 
-**Provisional lower bound** Θ(C₇) > 3.25885212753964121, conditional on the matching argument. The trial rate is 3258852127539641218245106597888 / 10³⁰. This exceeds the displayed reference by 1.84765058245106597888E-10. Independent review is pending.
+Proposed threshold for the Shannon capacity of the seven-cycle: **3.25885212912277639**. The trial numerator is 3258852129122776395605914681344 over 10³⁰. The gain over the displayed [Pulikkoonattu and Shivaram result](https://github.com/geekymode/shannon_capacity_graph_c7/tree/3231bcb2530fc88633128dc810dc2d97f84eda28/matching-split-9a) is about 1.768 × 10⁻⁹. This is a provisional computational claim under the matching argument. It has not been peer reviewed.
 
-## What changed
+## Idea
 
-Start with the [Pulikkoonattu and Shivaram plan](https://github.com/geekymode/shannon_capacity_graph_c7/tree/3231bcb2530fc88633128dc810dc2d97f84eda28/matching-split-9a). It builds on [Felix Kamieth](https://github.com/brainsandmolecules/shannon-c7-9a/tree/d067644b6138c1f1d15a3d10216b6b74e6eca7af) and Nazeeh Abdul-Hadi. The reference trial rate is 3.25885212735487616. A helper used in several products has to satisfy comparisons from every use. Giving one branch its own copy lets it change words while the other branches keep their original choices.
+A pool joins places offered by a parent to entries requested by a child. Two groups can use the same width yet have different proportions of the two roles P and Q. We split each of the existing pools into two of the same width. On each side we ordered the groups by estimated P share and selected a cut using the fitted weights. We kept the two-entry requests deterministic. Refitting the numerical parameters produced the input to the exact computations. The heuristic selects the data only.
 
-We searched for compatible products, then used weighted integer optimization to select helper words under the separation constraints. We refitted the numerical parameters and checked the resulting certificate. The refinement has 340 nodes and 55 additional sets, up from 330 and 45. Only refinement, x, u and numerator change. The [first version](https://github.com/champagnej/c7-matching-9a/tree/4fd696d4247d1c55b914493e1b0b066edbaadc99) used two helper substitutions. Apply this revision directly to the reference plan.
+The starting refinement builds on [our earlier branch-specific helpers](https://github.com/champagnej/c7-matching-9a/tree/455afa338a219aca4ebc90817319ec9cb48a9dbc), the conditional product splits of Pulikkoonattu and Shivaram, [Kamieth’s refinement](https://github.com/brainsandmolecules/shannon-c7-9a/tree/d067644b6138c1f1d15a3d10216b6b74e6eca7af), and [Abdul-Hadi’s matching construction](https://github.com/nazeeh111/open-mathematics/tree/0a939e165ae0679b2c36bb6efc2550636bdbe60f/problems/40-shannon-capacity-c7/matching).
+
+## Changes to the argument
+
+Use the definitions and proofs in the cited matching directory with q = 36. Pool k and its duplicate 100 + k, for 1 ≤ k ≤ 18, have the same physical width 1 + ((k − 1) mod 9). The identifiers are distinct in the schedule, price vectors, signature counts and balance equations. Private labels still start at 19. The qualified pool identifiers are never private codes. Singleton code selection is unchanged.
+
+The order of supply marks and the two distinguished positions of each coupled request stay fixed. The separation proof uses agreement of the instruction at a common address, hence agreement of the pool, followed by agreement of the reserved positions. Duplicating pools preserves that implication. Every block has at most two supply marks. The reservation argument still uses at most 6 × 192 × 3 < 4096 entries per pool per copy. There are 107 ordinary policies and 43 paired policies.
+
+The counting argument in count.tex now has at most 1 + 72 + 72² = 5257 signatures. The first-batch factor uses 37 choices including absence. The spare-place coefficient is 36 × 8192 = 294912. For the end-effects estimate take L = R = 10⁴⁰, h = 10²⁴, N = 10⁵⁰⁰ Z and copy length 2100. Then 1 + 1/L + 294912/R < 2, preserving the induction for interior sizes. With log 37 < 4, log 10 < 3 and log 4 < 7/5, the revised cost is at most
+
+    4/L + 2100 (2/L + 294912/R) (7/5) + (294912/R)(1 + 41 × 3)
+    = 903616252 / 10^40 < 10^(-31).
+
+The parameter count is at most 5 × 6329² × (512 × 16)⁴ + 5257 + 1 < 10³⁰. The final expansion checks the remaining finite inequalities with the actual totals. This does not extend any Lean proof to the new input.
+
+## Local checks
+
+All three adapted programs passed on 21 December 2026. The two audits reproduced the same total and 486 gain floors. All 72 balance equations held. The smallest scaled gain was 1931545223836635609870114, above the required 10²³. The SHA-256 of the hexadecimal total is `1dd35ad3c254d2669ffad6b78698c0943be45e5db853d54e5fdf8fbbebc5908b`. These are local computations using related programs. Independent review is pending.
 
 ## Replay
 
-Run `python apply.py original/plan.json candidate.json` with the cited Pulikkoonattu and Shivaram input and a fresh output path. The expected candidate SHA-256 is `687c1e51f1b45d977611f161ba1187088ae4af88ed8d78a6f86efd00c52b078b`. The patch supplies all four changed fields. Replay verifies the result without repeating the heuristic search.
-
-Use [Abdul-Hadi's pinned checker suite](https://github.com/nazeeh111/open-mathematics/tree/0a939e165ae0679b2c36bb6efc2550636bdbe60f/problems/40-shannon-capacity-c7) from its problem directory. Set CANDIDATE and PROOF in the shell to absolute paths for the new candidate and the new proof file. Keep assertions on.
+Use a fresh checkout of the pinned upstream revision. Set E to the absolute directory containing this note. Use a new output path for totals. Keep Python assertions enabled.
 
 ```sh
+git clone https://github.com/nazeeh111/open-mathematics.git
+cd open-mathematics
+git checkout 0a939e165ae0679b2c36bb6efc2550636bdbe60f
+git apply --directory=problems/40-shannon-capacity-c7 "$E/pools.patch"
+cd problems/40-shannon-capacity-c7
 cc -O3 -std=c11 audit/allpairs.c -o allpairs
 cc -O3 -std=c11 audit/bilateral.c -o bilateral
-python3 matching/bilateral.py --plan "$CANDIDATE" --save "$PROOF"
-python3 audit/bilateral.py ./allpairs ./bilateral "$CANDIDATE" "$PROOF"
-python3 audit/spread.py --plan "$CANDIDATE" --claim "$PROOF"
+python3 matching/bilateral.py --plan "$E/plan.json" --save totals.json
+python3 audit/bilateral.py ./allpairs ./bilateral "$E/plan.json" totals.json
+python3 audit/spread.py --plan "$E/plan.json" --claim totals.json
 ```
 
-All three checks passed locally. They test the finite certificate under the upstream argument. This revision has no separate Lean proof or peer review.
+Plan SHA-256: `e3178eab3c3392c95f5fae27bc308966b6df7ebe47b5d21510d201399e3a139a`.
 
-## Assistance
+The patch changes three Python programs to handle 72 types and the revised finite estimate. Review the patch along with the data. The original 18-pool checkers cannot read this plan.
 
-Jason Champagne directed the investigation. OpenAI ChatGPT and Codex assisted with search design, implementation, computation, checks and drafting. Anthropic Claude provided research suggestions.
+Jason Champagne directed the investigation. OpenAI ChatGPT and Codex assisted with the search, implementation, proof analysis, checks and drafting. Anthropic Claude provided earlier research suggestions.
