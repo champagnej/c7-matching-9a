@@ -17,7 +17,7 @@ delta=json.loads((HERE/(name+'.json')).read_bytes())
 assert set(delta)-{'policies','variants'}=={'numerator','x','u','modes'}
 manifest=json.loads((HERE/(name+'-rows.json')).read_bytes())
 sys.argv=['spread.py','--plan',str(HERE/'base.json'),'--claim',str(HERE/(name+'-totals.json'))]
-assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='f3f3b951aca6a0668f3306a5f06d151f9f9873c4150bc3226ae7408239d64fdb'
+assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='ceab2547fba4944323015776b8a91c7f21edbea6c9d9956b5bab3df6d2f65edd'
 source=(CHECK/'audit/spread.py').read_text()
 renamed={}
 for c,item in manifest.items():
@@ -38,7 +38,9 @@ def events(i,sig,demand,p):
                 size-=n
                 count+=n
                 for r in ([sig[0][1]] if sig else [0,1]):
-                    yield (('event',n,((k,r),(l,role))),),()
+                    if (r,role)==(0,1):continue
+                    places=((k,r),(l,role))[:r+1]
+                    yield (('event',n,places),),()
         assert size>=0
         if size and sig:yield (('event',size,((k,sig[0][1]),)),),demand
         if sig:count+=size

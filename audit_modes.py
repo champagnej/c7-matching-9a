@@ -21,7 +21,7 @@ delta=json.loads((HERE/(name+'.json')).read_bytes())
 assert set(delta)-{'policies','variants'}=={'numerator','x','u','modes'}
 ext='.exe' if os.name=='nt' else ''
 sys.argv=['bilateral.py','./allpairs'+ext,'./bilateral'+ext,str(HERE/'base.json'),str(HERE/(name+'-totals.json'))]
-assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='f3f3b951aca6a0668f3306a5f06d151f9f9873c4150bc3226ae7408239d64fdb'
+assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='ceab2547fba4944323015776b8a91c7f21edbea6c9d9956b5bab3df6d2f65edd'
 P=10**42
 G=10**45
 bridge=defaultdict(list)
@@ -114,7 +114,11 @@ def audit_structure(hist,S,touch,p,tables,unpack):
         assert rs=={end}
         if i==r:
             width=abs(marks[groups[h][0][0]][0])
-            return [(set(),[(0,h,sgn*width),end]) for sgn in (-1,1)]
+            assert end[-1]<0
+            return [(set(),[(0,h,-width)]),(set(),[(0,h,width),end])]
+        if seq[0][2]<0:
+            assert end[-1]>0
+            return []
         return [(set(),seq+[end])]
     def valid(v,w):
         a,S=v
@@ -156,7 +160,8 @@ def audit_structure(hist,S,touch,p,tables,unpack):
             for k,n in marginal.items():add(((k,seq[0][1]),),d,n)
         for k,l,n in bridge[c]:
             for a0 in (0,1) if i==r else (seq[0][1],):
-                add(((k,a0),(l,a)),(),n)
+                if a0:add(((k,1),(l,a)),(),n)
+                elif not a:add(((k,0),),(),n)
     for b,terms in enumerate(extras):
         for key,v in terms.items():
             assert key not in L[b]

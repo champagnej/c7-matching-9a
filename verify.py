@@ -57,8 +57,12 @@ def layouts(i,on):
     h,j,slot=local[c]
     if i==j:
         assert not S and slot!=s
-        return [([(slot,h,r),(s,c,a)],[]) for r in (0,1)]
+        assert a==0
+        return [([(slot,h,0)],[]), ([(slot,h,1),(s,c,a)],[])]
     assert len(S)==1 and S[0][:2]==(slot,h)
+    if S[0][2]==0:
+        assert a==1
+        return []
     return [(S+changed,[])]
 
 def aligned(A,B):
@@ -115,8 +119,8 @@ def tagged_tables(masses):
                 budget+=unused
         for (k,l),n in pairs.items():
             for seq,demand in layouts(i,active):
-                assert not demand and len(seq)==2
-                sig=((k,seq[0][2]),(l,seq[1][2]))
+                assert not demand and len(seq)==1+seq[0][2]
+                sig=tuple((pool,tag[2]) for pool,tag in zip((k,l),seq))
                 tables[b][sig,(),n].update(weights[i])
             budget+=n
         assert budget==Z

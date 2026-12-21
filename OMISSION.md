@@ -1,14 +1,14 @@
 # Conditional consumption of reserved parent places
 
-Jason Champagne · 21 December 2026 · Champagne2026-9a-v10
+Jason Champagne · 21 December 2026 · Champagne2026-9a-v11
 
-Use base.json, schedule.json and separator.json together. The 22 variants extend the v9 rule across additional widths. Apply [the parity changes](SEPARATOR.md) to the right rows. The left schedule uses the original v9 rule.
+Use base.json, schedule.json and separator.json together. The 28 variants extend the v9 rule across additional widths. Apply [the parity changes](SEPARATOR.md) to the right rows. The left schedule uses the [role-dependent rule](POST_ROLE.md).
 
 ## Reservation rule
 
 In an ordinary policy let the nonnegative distinguished index be j and the full template be b. For each pool k, reserve the same three possible ranks per child copy, side, physical slot and policy as in the upstream matching argument. For each parent entry i of b assign an ordinal equal to one plus the number of earlier parent entries of that same pool in the **full template**. Fix these ordinals before choosing a product word. Skipping a parent entry never shifts the later ordinals. Unconsumed reservations stay reserved until the whole child has finished, then return to the unused list.
 
-A variant [h,z,n,W] uses policy h and its original action number z. Its unconditional probability is n divided by 10⁴². Subtract n from the probability numerator of the ordinary action before drawing the schedule. This splits existing masses and preserves the sum exactly. The schedule chooses a single action including any variant at the usual common address. It is independent of the chosen assignment. Each of the 22 variants uses a three-entry template having one distinguished position and two potential parent positions. Its W is a list of products of the original labeled factors. A star in a parent position means the joint word consumes no place at that position, contributes no role or demand for it, and has weight factor one there. The distinguished entry always carries an actual factor. Private intervals of other instructions and ordinary actions follow the original conventions.
+A variant [h,z,n,W] uses policy h and its original action number z. Its unconditional probability is n divided by 10⁴². Subtract n from the probability numerator of the ordinary action before drawing the schedule. This splits existing masses and preserves the sum exactly. The schedule chooses a single action including any variant at the usual common address. It is independent of the chosen assignment. Each of the 28 variants uses a three-entry template having one distinguished position and two potential parent positions. Its W is a list of products of the original labeled factors. A star in a parent position means the joint word consumes no place at that position, contributes no role or demand for it, and has weight factor one there. The distinguished entry always carries an actual factor. Private intervals of other instructions and ordinary actions follow the original conventions.
 
 ## Separation
 

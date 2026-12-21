@@ -31,7 +31,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 plan=read(HERE/"base.json")
-assert sha256((HERE/"base.json").read_bytes()).hexdigest()=="f3f3b951aca6a0668f3306a5f06d151f9f9873c4150bc3226ae7408239d64fdb"
+assert sha256((HERE/"base.json").read_bytes()).hexdigest()=="ceab2547fba4944323015776b8a91c7f21edbea6c9d9956b5bab3df6d2f65edd"
 Z=v4.PROB
 assert (v4.G,Z,v4.DEN)==(10**45,10**42,10**30)
 types=v4.TYPES
