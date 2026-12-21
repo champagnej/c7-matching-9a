@@ -163,10 +163,67 @@ def endpoints(proof):
     assert lower>10**10 and 10**40*lower>2100*(3+2*h)*Fraction(7,5)
     print('finite endpoint P* bound',pstar,'cost',cost,'log weight/S exceeds 10^10')
 
+from copy import deepcopy
+from raw import list_books
+F=v4.private(doc['auxiliary'],frames,plan['private'])
+
+def split(data):
+    # Marginal probabilities in each ordinary menu include all linked variants.
+    remaining=deepcopy(data['policies'])
+    budget=Counter({h:len(menu)*16 for h,menu in enumerate(remaining)})
+    for h,z,n,products in data['variants']:
+        assert all(type(v) is int for v in (h,z,n)) and 0<=h<len(remaining) and n>0
+        assert 0<=z<len(remaining[h]) and type(products) is list and 0<len(products)<=64
+        rec=remaining[h][z]
+        rec[0]-=n
+        assert rec[0]>0
+        j,*w=rec[1:]
+        assert len(w)==3 and 0<=j<3 and all(k in pools for k in w)
+        shape=v4.physical(tuple(w),True)
+        assert all(type(row) is str and len(row)==3 and row[j]!='*'
+                   and all(c in 'ABDFHNVWXYZ*' for c in row) for row in products)
+        for leftword,rightword in combinations(products,2):
+            assert any((a,b) in F[d][0] for a,b,d in zip(leftword,rightword,shape,strict=True)
+                       if a!='*' and b!='*')
+        groups=defaultdict(list)
+        for row in products:
+            keep=tuple(i for i,c in enumerate(row) if c!='*')
+            groups[keep].append(''.join(row[i] for i in keep))
+        # The star is a missing parent demand. The ordinal of each retained
+        # entry is computed in the original full list, before these omissions.
+        for keep,words in groups.items():
+            dims=tuple(shape[i] for i in keep)
+            data0=list_books(F,{len(keep):words},{dims})[dims]
+            budget[h]+=len(data0)
+            for roles,poly in data0.items():
+                needs=tuple((w[i],a) for i,a in zip(keep,roles,strict=True) if i!=j)
+                yield (h,roles[keep.index(j)]),n,needs,poly
+    assert max(budget.values())<=512*16
+
+def add_omissions(base_orders):
+    def orders(candidate,joint,wt):
+        reduced=deepcopy(candidate)
+        extra=list(split(candidate))
+        for h,z,n,words in candidate['variants']:reduced['policies'][h][z][0]-=n
+        offers,requests=base_orders(reduced,joint,wt)
+        prices=dict(zip(types,candidate['x'],strict=True))
+        for key,n,needs,poly in extra:
+            cost=n*wt(poly)*prod(prices[s] for s in needs)//(Z*v4.DEN**len(needs))
+            assert cost>0
+            record=v4.scale(cost,(1,)+tuple(needs.count(s) for s in types))
+            requests[key]=v4.add((requests.get(key,v4.ZERO),record))
+        return offers,requests
+    return orders
+
 def main():
     if '--slow' not in sys.argv:fast()
     name='schedule'
-    candidate,masses=validate(read(HERE/(name+'.json')))
+    data=read(HERE/'schedule.json')
+    variants=data.pop('variants')
+    candidate,masses=validate(data)
+    candidate['variants']=variants
+    assert all(h not in {policy[c] for c in masses} for h,z,n,w in variants)
+    v4.sum_orders=add_omissions(v4.sum_orders)
     check_pairs(set(local))
     check_pairs(set(masses))
     V=compute(candidate,masses)

@@ -14,10 +14,10 @@ assert (ROOT/'rowvariations.py').is_file(), 'Run in the patched C7 directory'
 os.chdir(ROOT)
 name='schedule'
 delta=json.loads((HERE/(name+'.json')).read_bytes())
-assert set(delta)-{'policies'}=={'numerator','x','u','modes'}
+assert set(delta)-{'policies','variants'}=={'numerator','x','u','modes'}
 manifest=json.loads((HERE/(name+'-rows.json')).read_bytes())
 sys.argv=['spread.py','--plan',str(HERE/'base.json'),'--claim',str(HERE/(name+'-totals.json'))]
-assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='373a68412da444f38b7830453e8b4f7cdc6ce20a668ed2d2e2f798cfabb65088'
+assert sha256((HERE/'base.json').read_bytes()).hexdigest()=='526e1abd3523d0363203f15d11db803f08b965504756a3dfa1c8636fba262b24'
 source=(CHECK/'audit/spread.py').read_text()
 renamed={}
 for c,item in manifest.items():
@@ -65,5 +65,78 @@ once("        for selected in it.product(*(places[y] for y in S)):","""        i
             all_terms=it.product(*(places[y] for y in S))
         for selected in all_terms:""")
 once("            sig=tuple(o for u,o in selected)","            sig=signature if is_event else tuple(o for u,o in selected)")
+PACKED="""
+    for g,z,n,strings in plan['variants']:
+        assert type(n) is int and n>0 and 0<=g<len(plan['policies']) and 0<=z<len(plan['policies'][g])
+        _,j,*w=plan['policies'][g][z]
+        assert 0<=j<3 and len(w)==3 and all((k,0) in T for k in w)
+        shape=[(k%100-1)%9+1 for k in w]
+        assert strings and all(len(r)==3 and r[j]!='*' for r in strings)
+        for a,b in combinations(strings,2):
+            assert any(s+t in frames[k][1] for k,s,t in zip(shape,a,b,strict=True) if '*' not in (s,t))
+        profiles=Counter()
+        for row in strings:
+            physical=[]
+            for c,d in zip(row,shape,strict=True):
+                if c=='*':
+                    physical.append({None:1})
+                else:
+                    count,pure,signed=frames[d][0][c]
+                    qpart,rem=divmod(pure-signed,2)
+                    assert not rem and 0<=qpart<=count
+                    physical.append({0:count-qpart,1:qpart})
+            for roles in product(*physical):
+                profiles[roles]+=prod(v[r] for v,r in zip(physical,roles,strict=True))
+        for roles,value in profiles.items():
+            if not value:continue
+            demand=[(k,r) for i,(k,r) in enumerate(zip(w,roles,strict=True)) if i!=j and r is not None]
+            amount=n*wt(unpack(value,sum(shape)))*prod(price[k] for k in demand)//(P*DEN**len(demand))
+            assert amount>0
+            group=g,roles[j]
+            pay[group]+=amount
+            alternatives[group]+=1
+            for key in demand:need[group][key]+=amount
+    print('independent conditional products checked',len(plan['variants']),flush=True)
+"""
+
+SPREAD="""
+for v,(g,z,n,words) in enumerate(p['variants']):
+    _,j,*w=p['policies'][g][z]
+    assert n>0 and 0<=j<3 and len(w)==3 and all((k,0) in x for k in w)
+    tab=defaultdict(Counter)
+    for word in words:
+        assert word[j]!='*'
+        choices=[{2:{0:1}} if a=='*' else dict(enumerate(select(k,a))) for k,a in zip(w,word,strict=True)]
+        for vector in it.product(*choices):
+            zpoly=poly(*(entry[a] for entry,a in zip(choices,vector,strict=True)))
+            if zpoly:tab[vector].update(zpoly)
+    for vector,zpoly in tab.items():
+        entries=tuple((k,r) for i,(k,r) in enumerate(zip(w,vector,strict=True)) if i!=j and r!=2)
+        amount=mass(zpoly)*n*prod(x[y] for y in entries)//(P*D**len(entries))
+        assert amount>0
+        order[g,vector[j]].append((amount,entries,('variant',v,vector)))
+print('independent per-word mask expansion',len(p['variants']),flush=True)
+"""
+
+def replace_one(text,old,new):
+    assert text.count(old)==1,(old,text.count(old))
+    return text.replace(old,new)
+
+def packed(source):
+    source=replace_one(source,'def numbers(plan,tables,books,claim,links):','def numbers(plan,tables,books,claim,links,frames):')
+    source=replace_one(source,"numbers(plan,tables,arrays,claim,doc['scheme']['rows'])","numbers(plan,tables,arrays,claim,doc['scheme']['rows'],frames)")
+    source=replace_one(source,"        for n,j,*w in policy:", """        for ordinal,(n,j,*w) in enumerate(policy):
+            n-=sum(v for h,z,v,_ in plan['variants'] if (h,z)==(g,ordinal))
+            assert n>0""")
+    return replace_one(source,"    basis=[int(w,16) for w in claim['basis']]",PACKED+"    basis=[int(w,16) for w in claim['basis']]")
+
+def spread(source):
+    source=replace_one(source,"    for prob,j,*w in rows:", """    for ordinal,(prob,j,*w) in enumerate(rows):
+        prob-=sum(n for h,z,n,_ in p['variants'] if h==g and z==ordinal)
+        assert prob>0""")
+    return replace_one(source,"for g,rec in enumerate(p.get('couplings',[]),len(p['policies'])):",
+                SPREAD+"for g,rec in enumerate(p.get('couplings',[]),len(p['policies'])):")
+
+source=spread(source)
 namespace=dict(__name__='__main__',__file__=str(ROOT/'audit/spread.py'),events=events,renamed=renamed,delta=delta)
 exec(compile(source,str(CHECK/'audit/spread.py'),'exec'),namespace)
