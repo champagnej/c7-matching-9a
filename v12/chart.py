@@ -32,19 +32,24 @@ exchange = Decimal(json.loads((root / "exchange/schedule.json").read_bytes())["n
 shared = Decimal(next(row["rate"] for row in rows if row["checkpoint"] == "T45"))
 delta = (exchange - shared) / unit
 short = Decimal(json.loads((root / "paired/schedule.json").read_bytes())["numerator"]) / 10**30
-progress = (short - base) / unit
+latest = Decimal(json.loads((root / "trial47/schedule.json").read_bytes())["numerator"]) / 10**30
 
+final = Decimal(json.loads((root / "trial48/schedule.json").read_bytes())["numerator"]) / 10**30
 page = f"""# Numerical comparison of the seven-cycle schedules
 
 ## Results relative to trial 45
 
-All three computations use trial 45 ({shared}) as the reference. The increases overlap and cannot be added. Each full block in this figure denotes 2 × 10⁻⁹ in the rate.
+All five comparisons use trial 45 ({shared}) as the reference. The increases overlap and cannot be added. Each full block in this figure denotes 2 × 10⁻⁹ in the rate.
 
 | Construction | Reported threshold | Increase in units of 10⁻⁹ | Relative magnitude |
 |---|---:|---:|:---|
 | [Trial 46](RESULT.md) | {previous} | {gains[-1]:f} | `{"█"*round(gains[-1]/2)}` |
 | [56 exchanges](EXCHANGE.md) | {exchange} | {delta:f} | `{"█"*round(delta/2)}` |
-| [44 paired changes](PAPER.md) | **{short}** | **{(short-shared)/unit:f}** | `{"█"*round((short-shared)/unit/2)}` |
+| [44 paired changes](PAPER.md) | {short} | {(short-shared)/unit:f} | `{"█"*round((short-shared)/unit/2)}` |
+| [Trial 47](PAPER.md) | {latest} | {(latest-shared)/unit:f} | `{"█"*round((latest-shared)/unit/2)}` |
+| [Trial 48](PAPER.md) | **{final}** | **{(final-shared)/unit:f}** | `{"█"*round((final-shared)/unit/2)}` |
+
+Trial 48 expands the request menus and gains {(final-latest)/unit:f} in units of 10⁻⁹ over trial 47. Trial 47 applies the substitution rule to trial 46. Its increment over that parent is {(latest-previous)/unit:f} in units of 10⁻⁹. The difference relative to the 44-change result is {(latest-short)/unit:f} in the same units.
 
 ## Historical comparisons through trial 46
 

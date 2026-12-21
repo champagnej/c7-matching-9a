@@ -2,13 +2,17 @@
 
 ## Results relative to trial 45
 
-All three computations use trial 45 (3.25885227762332) as the reference. The increases overlap and cannot be added. Each full block in this figure denotes 2 × 10⁻⁹ in the rate.
+All five comparisons use trial 45 (3.25885227762332) as the reference. The increases overlap and cannot be added. Each full block in this figure denotes 2 × 10⁻⁹ in the rate.
 
 | Construction | Reported threshold | Increase in units of 10⁻⁹ | Relative magnitude |
 |---|---:|---:|:---|
 | [Trial 46](RESULT.md) | 3.25885228741434 | 9.79102 | `█████` |
 | [56 exchanges](EXCHANGE.md) | 3.25885233897121 | 61.34789 | `███████████████████████████████` |
-| [44 paired changes](PAPER.md) | **3.2588523407287** | **63.10538** | `████████████████████████████████` |
+| [44 paired changes](PAPER.md) | 3.2588523407287 | 63.10538 | `████████████████████████████████` |
+| [Trial 47](PAPER.md) | 3.25885234687395 | 69.25063 | `███████████████████████████████████` |
+| [Trial 48](PAPER.md) | **3.25885237317** | **95.54668** | `████████████████████████████████████████████████` |
+
+Trial 48 expands the request menus and gains 26.29605 in units of 10⁻⁹ over trial 47. Trial 47 applies the substitution rule to trial 46. Its increment over that parent is 59.45961 in units of 10⁻⁹. The difference relative to the 44-change result is 6.14525 in the same units.
 
 ## Historical comparisons through trial 46
 

@@ -3,11 +3,13 @@
 The [research note](PAPER.md) describes the proposed bound. The [comparison table](GAINS.md) reports the individual changes. Run the following commands from the v12 directory.
 
 ```sh
-python -B check_exchange.py paired
-python -B test_pairs.py
+python -B trial48/geometry.py trial48
+python -B compare48.py
+python -B check_exchange.py trial47
+python -B test_pairs.py trial47
 ```
 
-The expected results are 44 reconstructed changes and 42,651 comparisons. These checks concern the inputs and geometry. The [arithmetic replay](#reproduce-the-arithmetic) tests the proposed threshold.
+Trial 48 is the principal result. Its geometry check covers 49,240 comparisons. The comparison script verifies 48 additional entries across 32 policies. The last two commands reproduce the preceding trial 47 calculation, with 39 reconstructed changes and 47,923 comparisons. These checks concern the inputs and geometry. The [arithmetic replay](#reproduce-the-arithmetic) tests the proposed threshold.
 
 ## A two-row example
 
@@ -68,17 +70,19 @@ git apply --directory=problems/40-shannon-capacity-c7 "$E/pools.patch"
 cd problems/40-shannon-capacity-c7
 cc -O3 -UNDEBUG -std=c11 audit/allpairs.c -o allpairs
 cc -O3 -UNDEBUG -std=c11 audit/bilateral.c -o bilateral
-for t in paired; do
+for t in trial48; do
   python3 "$E/$t/verify.py"
   python3 "$E/$t/audit_modes.py"
   python3 "$E/$t/expand_modes.py"
 done
 ```
 
-To reproduce the comparisons, replace paired in the loop with exchange, trial45, trial46, trial42, trial43 or trial44. The first script creates the totals, the second reconstructs the rows, and the third expands the choices. Require PASS from each and compare all three printed digests with the corresponding value below. The numerator in schedule.json has denominator 10³⁰. The [saved logs](logs) are comparison material.
+To reproduce the comparisons, replace trial48 in the loop with trial47, paired, exchange, trial45, trial46, trial42, trial43 or trial44. The first script creates the totals, the second reconstructs the rows, and the third expands the choices. Require PASS from each and compare all three printed digests with the corresponding value below. The numerator in schedule.json has denominator 10³⁰. The [saved logs](logs) are comparison material.
 
 | Trial | SHA-256 of the reported totals |
 |---|---|
+| **Trial 48** | 7884414a645aa0fe68a31e37eab60e28c143f6dbd94bfe5dac4c7d57dc9b20a9 |
+| Trial 47 | 5885c6d212a0d96cd2eb850129696dc278bb64e265ae7c6380b703476049079a |
 | 44 pairs (paired) | `4743062fb2946a157843bf261d132b38fe2152bb837d34d29dc244a9cd591114` |
 | Exchange | `b080f6a99c72719af67ae6f7314ef35930e901596ae95849a26d0c491a0d7055` |
 | 42 | `5e5c4b6c9985e3109d159ff76a630596f2da245a63cffd1d36d2bed56e8d7edb` |

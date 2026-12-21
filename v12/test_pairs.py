@@ -1,4 +1,4 @@
-"""Test each of the 44 selected switches, with and without the N edit."""
+"""Test the selected switches, with and without the N edit."""
 from pathlib import Path
 from itertools import combinations
 from collections import Counter
@@ -6,7 +6,9 @@ import runpy, sys, json
 
 if not __debug__:
     raise RuntimeError("Enable assertions")
-folder = Path(__file__).resolve().parent / "paired"
+branch = sys.argv[1] if len(sys.argv)>1 else "paired"
+assert branch in ("paired", "trial47")
+folder = Path(__file__).resolve().parent / branch
 sys.argv = [str(folder / "geometry.py"), str(folder)]
 g = runpy.run_path(sys.argv[0])
 custom = {tuple(k): v for k, v in g["base"]["custom"]}
@@ -37,5 +39,5 @@ for key, old, new in json.loads((folder / "recipe.json").read_bytes())["edits"]:
     assert failures, key
     if sum(counts.values()) == 1:
         print("First list", key, "without N", failures, "with N", new)
-assert counts == {"F":38, "Z":6}
-print("PASS 44 original and final lists separate. All 44 intermediate lists fail.")
+assert counts == ({"F":38,"Z":6} if branch=="paired" else {"F":34,"Z":5})
+print("PASS", sum(counts.values()), "original and final lists separate. All intermediate lists fail.")

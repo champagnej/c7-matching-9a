@@ -1,9 +1,10 @@
-"""Reconstruct the exchange inputs from trial 45. No optimizer or third-party modules."""
+"""Reconstruct the exchange inputs from their reference schedule. No optimizer or third-party modules."""
 from pathlib import Path
 from decimal import Decimal, getcontext
 import json, sys
 branch = sys.argv[1] if len(sys.argv)>1 else "exchange"
-assert branch in ("exchange", "paired")
+assert branch in ("exchange", "paired", "trial47")
+parent = "trial46" if branch == "trial47" else "trial45"
 
 if not __debug__:
     raise RuntimeError("Run with assertions enabled")
@@ -15,8 +16,8 @@ def read(folder, name):
     return json.loads((root / folder / (name + ".json")).read_bytes())
 
 
-base = read("trial45", "base")
-schedule = read("trial45", "schedule")
+base = read(parent, "base")
+schedule = read(parent, "schedule")
 recipe = read(branch, "recipe")
 custom = {tuple(key): words for key, words in base["custom"]}
 assert len(custom) == len(base["custom"])
@@ -40,9 +41,9 @@ schedule.update({key: recipe[key] for key in ("x", "u", "numerator")})
 assert base == read(branch, "base")
 assert schedule == read(branch, "schedule")
 for name in ("rule.py", "privaterule.py", "separator.json", "verify.py", "diamond_right_edit.py"):
-    assert (root / "trial45" / name).read_bytes() == (root / branch / name).read_bytes()
-assert len(recipe["edits"]) == (56 if branch=="exchange" else 44) and len(affected) == 44
-print("PASS", len(recipe["edits"]), "edits across 44 lists. Both inputs reconstructed.")
+    assert (root / parent / name).read_bytes() == (root / branch / name).read_bytes()
+assert (len(recipe["edits"]), len(affected)) == {"exchange": (56,44), "paired": (44,44), "trial47": (39,39)}[branch]
+print("PASS", len(recipe["edits"]), "edits across", len(affected), "lists. Both inputs reconstructed.")
 rate = Decimal(schedule["numerator"]) / 10**30
 for folder in ("trial45", "trial46"):
     other = Decimal(read(folder, "schedule")["numerator"]) / 10**30

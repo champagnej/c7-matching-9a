@@ -47,11 +47,13 @@ def candidates(words, separates, active, replacements="FZ"):
                                          for w in rest if not witnesses(j, w)]}
 
 
-def example():
+def example(branch="paired"):
     """Enumerate candidates before comparing them with the stored selections."""
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    folder = ROOT / "paired"
+    assert branch in ("paired", "trial47")
+    folder = ROOT / branch
+    parent = "trial46" if branch=="trial47" else "trial45"
     saved = sys.argv
     try:
         sys.argv = [str(folder / "geometry.py"), str(folder)]
@@ -59,11 +61,11 @@ def example():
             tables = runpy.run_path(sys.argv[0])
     finally:
         sys.argv = saved
-    base = json.loads((ROOT / "trial45/base.json").read_bytes())
-    sched = json.loads((ROOT / "trial45/schedule.json").read_bytes())
+    base = json.loads((ROOT / parent / "base.json").read_bytes())
+    sched = json.loads((ROOT / parent / "schedule.json").read_bytes())
     custom = {tuple(key): words for key, words in base["custom"]}
     default = "AHB AZH BAV BBB BDH HXX VAX VBA VHV XHA XVX XZV".split()
-    # The final base supplies only the shape inventory for six implicit lists.
+    # The final base supplies only the shape inventory for implicit lists.
     for shape, _ in tables["base"]["custom"]:
         if tuple(shape) not in custom:
             assert len(shape) == 3
@@ -85,12 +87,12 @@ def example():
             results.append({"key": key, **edit})
     selected = json.loads((folder / "recipe.json").read_bytes())["edits"]
     found = {(r["key"], tuple(r["old"]), tuple(r["new"])) for r in results}
-    assert len(selected) == 44
+    assert len(selected) == (39 if branch=="trial47" else 44)
     assert all((tuple(k), tuple(a), tuple(b)) in found for k, a, b in selected)
-    print(f"{len(cases)} lists, {len(results)} feasible edits, all 44 selected edits recovered",
+    print(f"{len(cases)} lists, {len(results)} feasible edits, all {len(selected)} selected edits recovered",
           file=sys.stderr)
     return results
 
 
 if __name__ == "__main__":
-    print(json.dumps(example(), indent=2))
+    print(json.dumps(example(sys.argv[1] if len(sys.argv)>1 else "paired"), indent=2))

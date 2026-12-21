@@ -7,10 +7,14 @@ The function `candidates` in [search_pairs.py](search_pairs.py) enumerates a res
 From the v12 directory, run
 
 ```sh
-python -B search_pairs.py > candidates.json
+python -B search_pairs.py trial47 > candidates.json
 ```
 
-The [reference inventory](feasible.json) contains 177 distinct feasible edits over 243 lists. The calculation uses 209 custom shapes and 34 variants. It starts with the trial 45 rows and uses the final inventory to identify six previously implicit shapes. The program consults the recorded selections only after enumerating the candidates. All 44 selected edits occur in the output.
+The [trial 47 inventory](trial47/feasible.json) contains 173 feasible edits over 253 lists. The program starts with the trial 46 rows and uses the final shape inventory to identify five previously implicit lists. It recovers all [39 selected changes](trial47/exchanges.tsv). Of the 173 candidates, 114 are custom triples, 28 are custom quartets and 31 are variants. The 114 triples and 31 variants each restore one lost comparison. These counts describe feasible edits before any numerical ranking.
+
+## Earlier comparison
+
+Running the command without the trial47 argument reproduces the earlier calculation. The [reference inventory](feasible.json) contains 177 distinct feasible edits over 243 lists. The calculation uses 209 custom shapes and 34 variants. It starts with the trial 45 rows and uses the final inventory to identify six previously implicit shapes. The program consults the recorded selections only after enumerating the candidates. All 44 selected edits occur in the output.
 
 | List type | Feasible edits | Edits restoring a lost comparison with a third row |
 |---|---:|---:|
