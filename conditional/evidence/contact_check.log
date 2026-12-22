@@ -1,0 +1,27 @@
+PASS geometry 59 variants 257 custom lists 55951 pair comparisons
+join 10 undirected edges 30
+join 11 undirected edges 30
+PASS physical leaves, ordinary and extended induction assuming PQ and QN
+PASS stage 0 9 lists 2699 row pairs, maximum private span 34
+PASS stage 1 11 lists 2411 row pairs, maximum private span 35
+PASS stage 2 72 lists 23688 row pairs, maximum private span 36
+PASS bank index arithmetic. Matching alignment, simultaneous-use and parity assumptions require proof review.
+input SHA-256 bd89289cda4b9d9866723e28148ce5382e861060d90cc9a7874c650f28611485
+side products 18070 pairs 63369790
+marked rows 6329 tags Counter({1: 3546, 2: 2190, 0: 593}) pairs [18296677, 1335894, 360833, 8604, 2580, 20368] edges ['01', '03', '14', '23', '24']
+plain rows 6329 tags Counter({0: 6329}) pairs [18390886, 1300806, 312756, 0, 0, 20508] edges ['01', '03', '14', '23', '24']
+grammar 1444 nodes 695 internal pairs
+components 492 594
+two-entry requests 43 172 rows
+verified refinements 340 states 2391 internal tests 207 root edges
+verified refinements 394 states 2445 internal tests 167 root edges
+quartet length 28 distinct shapes 59
+quartet length 29 distinct shapes 45
+custom shapes 157
+level 0 lists 9 max degree 35
+level 1 lists 11 max degree 96
+level 2 lists 72 max degree 219
+right [433, 342, 269, 342, 261] {(0, 0): 97, (0, 1): 1056, (0, 2): 5036} {'required': 12258464, 'request': 11480}
+left [474, 432, 346, 432, 344] {(0, 0): 89, (1, 0): 741, (0, 1): 315, (2, 0): 2190, (1, 1): 2994} {'required': 12875466, 'request': 3648, 'supply0': 6210, 'supply1': 1908}
+PASS public width 10 physical contact polynomials 13 directed edges 56
+PASS public width 11 physical contact polynomials 13 directed edges 56

@@ -1,21 +1,21 @@
-# Recursive product lists for a matching construction on the seven-cycle
+# Conditional substitutions in recursive product lists for the seven-cycle
 
 Jason Champagne · 22 December 2026
 
-We propose **Θ(C₇) > 3.2588529877296** as a provisional lower bound for the Shannon capacity of the seven-cycle. This improves the [previous release](v14/README.md) by **0.00000044728022**. Geometry and three arithmetic calculations agree on one frozen certificate. Independent mathematical review remains open.
+We propose **Θ(C₇) > 3.25885300548532** as a provisional lower bound for the Shannon capacity of the seven-cycle. This improves the [previous release](recursive/README.md) by **0.00000001775572**. Geometry and three arithmetic calculations agree on one frozen certificate. Independent mathematical review remains open.
 
-The construction reuses a pair of lists inside a larger product. One class of words can be distinguished using the public coordinates alone. The other class may need additional private coordinates. The gain comes from improving how the construction uses both classes and allowing longer prefixes inside the product.
+The construction splits a shared factor into two parts. It makes a substitution where the split supplies the required separation and preserves the original choices elsewhere. There are 103 substitutions in 84 product lists.
 
-- [Research note, worked example and individual gains](recursive/README.md)
-- [Separation and placement argument](recursive/PROOF.md)
-- [Frozen inputs and verification programs](recursive/certificate/)
-- [Full replay instructions](recursive/REPLAY.md) and [saved evidence](recursive/evidence/)
+- [Research note, example and placement argument](conditional/README.md)
+- [All substitutions](conditional/edits.json) and [the parent construction](recursive/PROOF.md)
+- [Frozen inputs and verification programs](conditional/test/)
+- [Full replay instructions](conditional/REPLAY.md) and [saved evidence](conditional/evidence/)
 
-For a quick check of the saved files, run `python -B recursive/check.py` from the repository root. The full arithmetic replay uses the pinned matching code and two patches.
+For a quick check of the saved files, run `python -B conditional/check.py` from the repository root. The full arithmetic replay uses the pinned matching code and two patches.
 
 ## Citation
 
-Jason Champagne (2026). *Recursive product lists for a matching construction on the seven-cycle*. [Champagne2026-9a-recursive](https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-recursive/recursive). [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
+Jason Champagne (2026). *Conditional substitutions in recursive product lists for the seven-cycle*. [Champagne2026-9a-conditional](https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-conditional/conditional). [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
 
 ## Earlier results and credits
 

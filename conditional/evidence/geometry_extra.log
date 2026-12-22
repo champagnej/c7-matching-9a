@@ -1,0 +1,8 @@
+PASS geometry 59 variants 257 custom lists 55951 pair comparisons
+join 10 undirected edges 30
+join 11 undirected edges 30
+PASS physical leaves, ordinary and extended induction assuming PQ and QN
+PASS stage 0 9 lists 2699 row pairs, maximum private span 34
+PASS stage 1 11 lists 2411 row pairs, maximum private span 35
+PASS stage 2 72 lists 23688 row pairs, maximum private span 36
+PASS bank index arithmetic. Matching alignment, simultaneous-use and parity assumptions require proof review.
