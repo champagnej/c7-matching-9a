@@ -1,0 +1,145 @@
+--- a/audit/bilateral.py
++++ b/audit/bilateral.py
+@@ -316,8 +316,9 @@
+     assert all(type(k) is int and 0<k<2*DEN for k in plan['x']+plan['u'])
+     # Common denominator instead of a grid of lower powers.
+     cap=70 if 'closed' in plan else 60
+-    powers=[DEN**(5*d)*cutoff**(5*(cap-d)) for d in range(cap+1)]
+-    def wt(poly):return G*sum(powers[i]*v for i,v in poly.items())//powers[0]
++    from gmpy2 import mpz
++    powers=[mpz(DEN)**(5*d)*mpz(cutoff)**(5*(cap-d)) for d in range(cap+1)]
++    def wt(poly):return int(G*sum(powers[i]*v for i,v in poly.items())//powers[0])
+     pay=Counter()
+     places=defaultdict(list)
+     need=defaultdict(Counter)
+--- a/audit/marked.py
++++ b/audit/marked.py
+@@ -3,7 +3,7 @@
+ 
+ The first scanner takes occupied binary cubes. The second scanner tests
+ physical and conditional witnesses for marked or plain 150-letter blocks.
+-Layer counts are packed using substitution at 2^1024.
++Layer counts are packed using substitution at 2^5504.
+ """
+ import sys
+ from pathlib import Path
+@@ -17,7 +17,8 @@
+ from cubes import read,cells,seed,ten,cover,profile,rotate,inspectpairs
+ 
+ if not __debug__:raise RuntimeError('assertions required')
+-RADIX=1<<1024
++from gmpy2 import mpz
++RADIX=mpz(1)<<5504
+ HERE=Path(__file__).resolve().parents[1]/'marks'
+ 
+ 
+@@ -26,8 +27,8 @@
+     a={}
+     i=0
+     while v:
+-        v,t=divmod(v,RADIX)
+-        if t:a[i]=t
++        v,t=v>>5504,v&(RADIX-1)
++        if t:a[i]=int(t)
+         i+=1
+     assert max(a)<=k and sum(a.values())<=7**(5*k)<RADIX
+     return a
+@@ -61,8 +62,8 @@
+             assert (single-parity)%2==0
+             t=(single-parity)//2
+             fixed=k-r.count(len(f))
+-            v[0]+=(whole-t)<<(1024*fixed)
+-            v[1]+=t<<(1024*fixed)
++            v[0]+=(whole-t)<<(5504*fixed)
++            v[1]+=t<<(5504*fixed)
+         out[k]=tuple(v)
+     assert count==63369790
+     print('physical pairs',count,flush=True)
+--- a/audit/spread.py
++++ b/audit/spread.py
+@@ -268,12 +268,17 @@
+ a0=p['numerator']
+ assert a0==cert['threshold']>3258850451860000000000000000000
+ a5=a0**5; d5=D**5
+-h=[10**350]
++h=[10**1060]
+ for _ in range(70 if closed else 60):h.append(h[-1]*d5//a5)
++from functools import cache
++@cache
++def power(k,s):
++    from gmpy2 import mpz
++    return mpz(d5)**k*mpz(a5)**(s-k)
+ def mass(z):
+-    v=sum(n*h[k] for k,n in z.items())//10**305
++    v=sum(n*h[k] for k,n in z.items())//10**1015
+     s=max(z)
+-    direct=G*sum(n*d5**k*a5**(s-k) for k,n in z.items())//a5**s
++    direct=G*sum(n*power(k,s) for k,n in z.items())//a5**s
+     assert direct==v and v>0
+     return v
+ tags=list(it.product((list(range(1,19))+list(range(101,119))),range(2)))
+@@ -377,7 +382,7 @@
+ lower=(h0-1)*(Fr(1,10**13)-logcost)-4*lg10-4*copy*lgt-1
+ assert lower>10**10
+ nlimit=copy*(3+2*h0)
+-assert nlimit<10**28 and 10**40*lower>nlimit*lgt
++assert nlimit<5*10**28 and 10**40*lower>nlimit*lgt
+ records=json.loads(Path('marks/comparisons.json').read_bytes())
+ records['liu']=json.loads(Path('data/liu.json').read_bytes())
+ assert len(records)==19 and all(r['dimension']==700 for r in records.values())
+--- a/marks/flow.py
++++ b/marks/flow.py
+@@ -139,11 +139,11 @@
+ 
+ 
+ def valuation(a,degree=60):
+-    v=[10**350]
++    v=[10**1060]
+     for _ in range(degree):v.append(v[-1]*DEN**5//a**5)
+     def weight(p):
+         check(all(0<=i<=degree and n>0 for i,n in p.items()),'degree')
+-        return sum(v[i]*n for i,n in p.items())//10**305
++        return sum(v[i]*n for i,n in p.items())//10**1015
+     return weight
+ 
+ 
+--- a/matching/bilateral.py
++++ b/matching/bilateral.py
+@@ -172,7 +172,7 @@
+         single(i)
+         check(not positions[i] or (s==1 and positions[i]<={(9,2),(9,3)}),
+               'a closed entry is outside the reserved position')
+-        check(max(vals[i])<=g.width[i]+40,'closed state degree')
++        check(max(vals[i])<=g.width[i]+340,'closed state degree')
+         return vals[i]
+     return weight
+ 
+@@ -333,7 +333,7 @@
+ 
+ 
+ def evaluate(left,right,terms,plan):
+-    wt=valuation(plan['numerator'],70 if 'closed' in plan else 60)
++    wt=valuation(plan['numerator'],370 if 'closed' in plan else 60)
+     offers,requests=sum_orders(plan,terms,wt)
+     def mass(S,D,p):
+         v=scale(wt(p)*G**(2-len(S)-len(D)),ONE)
+--- a/matching/check.py
++++ b/matching/check.py
+@@ -25,6 +25,8 @@
+ def solution(system):
+     # Bareiss elimination. A row is an equation, the final entry is
+     # the right hand side. Return a common multiple of the solution.
++    from gmpy2 import mpz
++    system=[list(map(mpz,r)) for r in system]
+     dim=len(system)
+     last=1
+     for i in range(dim):
+@@ -45,7 +47,7 @@
+     for i in reversed(range(dim)):
+         r=system[i]
+         z[i]=divide(den*r[-1]-sum(a*b for a,b in zip(r[:-1],z,strict=True)),r[i])
+-    return den,z
++    return int(den),list(map(int,z))
+ 
+ 
+ def balance(V,plan,types=TYPES):

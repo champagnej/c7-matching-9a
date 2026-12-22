@@ -1,10 +1,15 @@
 cff-version: 1.2.0
-message: "Please cite this version if you build on the schedule or use its certificate."
+message: "Please cite the research note and the specific version of the certificate used."
 type: software
-title: "Nested product substitutions in a matching construction for the seven-cycle"
+title: "Recursive product lists for a matching construction on the seven-cycle"
 authors:
   - family-names: Champagne
     given-names: Jason
-version: "Champagne2026-9a-v14"
-date-released: 2026-12-21
+version: "Champagne2026-9a-recursive"
+date-released: 2026-12-22
 repository-code: "https://github.com/champagnej/c7-matching-9a"
+url: "https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-recursive/recursive"
+keywords:
+  - Shannon capacity
+  - seven-cycle
+  - zero-error information theory
