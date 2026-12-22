@@ -1,0 +1,2 @@
+PASS new threshold and weights, 35 right branch records
+PASS parent comparison, 103 exchanges in 84 lists Counter({(2, 1): 64, (2, 2): 12, (1, 1): 11, (0, 1): 9, (0, 2): 4, (1, 2): 3})

@@ -1,0 +1,6 @@
+PASS geometry 59 variants 257 custom lists 55951 pair comparisons
+level 0 lists 9 edited columns 0 sites 0 row pairs 2699 max private groups 34
+level 1 lists 11 edited columns 22 sites 134 row pairs 2411 max private groups 35
+level 2 lists 72 edited columns 46 sites 250 row pairs 23688 max private groups 36
+PASS recursive geometry, local placement limits and endpoint estimates 2488484271/2500000000000000000000000000000000000000
+PASS 30 private splits by complementary counting

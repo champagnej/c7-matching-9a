@@ -1,21 +1,21 @@
-# Conditional substitutions in recursive product lists for the seven-cycle
+# Reusing frozen pairs on right branches in a matching construction for the seven-cycle
 
 Jason Champagne · 22 December 2026
 
-We propose **Θ(C₇) > 3.25885300548532** as a provisional lower bound for the Shannon capacity of the seven-cycle. This improves the [previous release](recursive/README.md) by **0.00000001775572**. Geometry and three arithmetic calculations agree on one frozen certificate. Independent mathematical review remains open.
+We propose **Θ(C₇) > 3.25885306028001** as a provisional lower bound for the Shannon capacity of the seven-cycle. This improves the [previous release](conditional/README.md) by **0.00000005479469**. The geometry checks passed and three arithmetic calculations agree on the same frozen certificate. Independent mathematical review remains open.
 
-The construction splits a shared factor into two parts. It makes a substitution where the split supplies the required separation and preserves the original choices elsewhere. There are 103 substitutions in 84 product lists.
+The construction reuses a pair of previously computed lists on the right branch of a product. Several enlargements can share the same compensating change. The certificate records 1,277 changes in 35 lists and reserves separate coordinates for calls that can occur together.
 
-- [Research note, example and placement argument](conditional/README.md)
-- [All substitutions](conditional/edits.json) and [the parent construction](recursive/PROOF.md)
-- [Frozen inputs and verification programs](conditional/test/)
-- [Full replay instructions](conditional/REPLAY.md) and [saved evidence](conditional/evidence/)
+- [Research note, example and placement argument](right-branches/README.md)
+- [Right-branch substitutions](right-branches/test/arms.json) and [the parent construction](conditional/README.md)
+- [Frozen inputs and verification programs](right-branches/test/)
+- [Full replay instructions](right-branches/REPLAY.md), [precision correction](right-branches/REPLAY.md#precision-and-correction) and [saved evidence](right-branches/evidence/)
 
-For a quick check of the saved files, run `python -B conditional/check.py` from the repository root. The full arithmetic replay uses the pinned matching code and two patches.
+For a quick check of the saved files, run `python -B right-branches/check.py` from the repository root. The full arithmetic replay uses the pinned matching code and three patches.
 
 ## Citation
 
-Jason Champagne (2026). *Conditional substitutions in recursive product lists for the seven-cycle*. [Champagne2026-9a-conditional](https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-conditional/conditional). [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
+Jason Champagne (2026). *Reusing frozen pairs on right branches in a matching construction for the seven-cycle*. [Champagne2026-9a-right](https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-right/right-branches). [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
 
 ## Earlier results and credits
 
