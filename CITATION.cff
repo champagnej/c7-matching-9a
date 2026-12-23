@@ -1,14 +1,14 @@
 cff-version: 1.2.0
 message: "Please cite the research note and the specific version of the certificate used."
 type: software
-title: "A partial code for the seven-cycle from fourteen separated products"
+title: "Eighteen separated products in a partial code for the seven-cycle"
 authors:
   - family-names: Champagne
     given-names: Jason
-version: "Champagne2026-9a-terminal"
+version: "Champagne2026-9a-closure"
 date-released: 2026-12-22
 repository-code: "https://github.com/champagnej/c7-matching-9a"
-url: "https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-terminal/terminal"
+url: "https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-closure/closure"
 keywords:
   - Shannon capacity
   - seven-cycle

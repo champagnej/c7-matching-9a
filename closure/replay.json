@@ -1,0 +1,11 @@
+{
+  "numerator": 325885680,
+  "denominator": 100000000,
+  "rounds": 13,
+  "certificate": "closure.json",
+  "sha256": "00208265449a04ee3662ae5260088ce522e8aed8ffa42013b8ef6ed714be0025",
+  "checks": [
+    "closure_check.log",
+    "closure_audit.log"
+  ]
+}
