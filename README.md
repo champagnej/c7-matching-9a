@@ -1,25 +1,26 @@
-# Eighteen separated products in a partial code for the seven-cycle
+# A fifteen-round partial code for the seven-cycle
 
 Jason Champagne · 22 December 2026
 
-We propose **Θ(C₇) > 3.25885680** as a provisional lower bound for the Shannon capacity of the seven-cycle. This is 0.00000001 above our [previous result](terminal/README.md) and 0.00000360217083 above [Pulikkoonattu and Shivaram’s joint optimization](https://github.com/geekymode/shannon_capacity_graph_c7/tree/3d28e9f8cf86f83ddf8ed526bd2835dfa4b23f39/experiments/dual-joint). Independent mathematical review remains open.
+We propose **Θ(C₇) > 3.25885684** as a provisional lower bound for the Shannon capacity of the seven-cycle. This is 0.00000004 above our [previous result](closure/README.md) and 0.00000364217083 above [Pulikkoonattu and Shivaram’s joint optimization](https://github.com/geekymode/shannon_capacity_graph_c7/tree/3d28e9f8cf86f83ddf8ed526bd2835dfa4b23f39/experiments/dual-joint). Independent mathematical review remains open.
 
-After 13 rounds, 18 products form a partial code. The construction checks every pair for a distinguishing coordinate. Ten pairs use the separation between labels K and L. The resulting weight exceeds one even when the 18 contributions are rounded down individually.
+The construction changes 48 intermediate rows and three final products. With the same 15 rounds and tree choices, only the combined change gives a computed lower weight above one. The note explains how this strict inequality yields the capacity bound.
 
-- [Proof, example and all eighteen weights](closure/README.md)
-- [Finite certificate](closure/closure.json) and [replay commands](closure/README.md#computation)
-- [Integer check](closure/closure_check.py) and [decimal check](closure/inside_audit.py)
+- [Proof and construction](iterated/README.md)
+- [Four comparisons](iterated/README.md#paired-comparisons) and [all eighteen weights](iterated/README.md#contributions-to-the-final-weight)
+- [Finite certificate](iterated/iter.json), [integer check](iterated/iter_check.py) and [decimal check](iterated/iter_audit.py)
 
-From this repository run both commands with Python 3.10 or later. Neither needs third-party packages.
+Run from the repository root with Python 3.10 or later. The standard library suffices. The third command reproduces the two tables.
 
 ```sh
-python -I -B -S closure/closure_check.py closure/closure.json 325885680 100000000 13
-python -I -B -S closure/inside_audit.py closure/closure.json 325885680 100000000 13
+python -I -B -S iterated/iter_check.py iterated/iter.json 325885684 100000000 15
+python -I -B -S iterated/iter_audit.py iterated/iter.json 325885684 100000000 15
+python -I -B -S iterated/iter_terms.py
 ```
 
 ## Citation
 
-Jason Champagne (2026). *Eighteen separated products in a partial code for the seven-cycle*. [Champagne2026-9a-closure](https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-closure/closure). [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
+Jason Champagne (2026). *A fifteen-round partial code for the seven-cycle*. [Champagne2026-9a-iterated](https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-iterated/iterated). [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
 
 ## Earlier results and credits
 

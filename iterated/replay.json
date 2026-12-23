@@ -1,0 +1,11 @@
+{
+  "numerator": 325885684,
+  "denominator": 100000000,
+  "rounds": 15,
+  "certificate": "iter.json",
+  "sha256": "9d667e11996c5b85f21221d6644a7f6e9c517f8d2893cb6bb1babf1905e297b9",
+  "checks": [
+    "iter_check.log",
+    "iter_audit.log"
+  ]
+}
