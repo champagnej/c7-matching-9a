@@ -1,0 +1,11 @@
+{
+  "numerator": 325885679,
+  "denominator": 100000000,
+  "rounds": 15,
+  "certificate": "inside.json",
+  "sha256": "f038f09e33547f19778b8832ca24711ec0c9d93b961338b5f26b2961409ac4b4",
+  "checks": [
+    "inside_check.log",
+    "inside_audit.log"
+  ]
+}

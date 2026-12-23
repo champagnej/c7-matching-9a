@@ -1,21 +1,25 @@
-# Reusing frozen pairs on right branches in a matching construction for the seven-cycle
+# A partial code for the seven-cycle from fourteen separated products
 
 Jason Champagne · 22 December 2026
 
-We propose **Θ(C₇) > 3.25885306028001** as a provisional lower bound for the Shannon capacity of the seven-cycle. This improves the [previous release](conditional/README.md) by **0.00000005479469**. The geometry checks passed and three arithmetic calculations agree on the same frozen certificate. Independent mathematical review remains open.
+We propose **Θ(C₇) > 3.25885679** as a provisional lower bound for the Shannon capacity of the seven-cycle. This is 0.00000359217083 above [Pulikkoonattu and Shivaram's joint optimization](https://github.com/geekymode/shannon_capacity_graph_c7/tree/3d28e9f8cf86f83ddf8ed526bd2835dfa4b23f39/experiments/dual-joint) and 0.00000372971999 above our [previous release](right-branches/README.md). Independent mathematical review remains open.
 
-The construction reuses a pair of previously computed lists on the right branch of a product. Several enlargements can share the same compensating change. The certificate records 1,277 changes in 35 lists and reserves separate coordinates for calls that can occur together.
+Fourteen products already separate from one another on three sets of coordinates. Removing a common five-letter word leaves those distinctions intact and gives more room for a code on the remaining positions. At the claimed cutoff the resulting weight exceeds one, which implies the strict lower bound.
 
-- [Research note, example and placement argument](right-branches/README.md)
-- [Right-branch substitutions](right-branches/test/arms.json) and [the parent construction](conditional/README.md)
-- [Frozen inputs and verification programs](right-branches/test/)
-- [Full replay instructions](right-branches/REPLAY.md), [precision correction](right-branches/REPLAY.md#precision-and-correction) and [saved evidence](right-branches/evidence/)
+- [Proof, construction and all fourteen weights](terminal/README.md)
+- [Finite certificate](terminal/inside.json) and [replay commands](terminal/README.md#computation)
+- [Integer check](terminal/inside_check.py) and [decimal check](terminal/inside_audit.py)
 
-For a quick check of the saved files, run `python -B right-branches/check.py` from the repository root. The full arithmetic replay uses the pinned matching code and three patches.
+From this repository run both commands with Python 3.10 or later. Neither needs third-party packages.
+
+```sh
+python -I -B -S terminal/inside_check.py terminal/inside.json 325885679 100000000 15
+python -I -B -S terminal/inside_audit.py terminal/inside.json 325885679 100000000 15
+```
 
 ## Citation
 
-Jason Champagne (2026). *Reusing frozen pairs on right branches in a matching construction for the seven-cycle*. [Champagne2026-9a-right](https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-right/right-branches). [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
+Jason Champagne (2026). *A partial code for the seven-cycle from fourteen separated products*. [Champagne2026-9a-terminal](https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-terminal/terminal). [BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff)
 
 ## Earlier results and credits
 
