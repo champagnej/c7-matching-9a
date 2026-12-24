@@ -1,0 +1,22 @@
+{
+  "numerator": 32588576710968,
+  "denominator": 10000000000000,
+  "rounds": 60,
+  "certificate": "iter.json",
+  "sha256": "dad90ea64e743179d330dd71f912039b5b73c518c6a666e78426b9ceadfa4013",
+  "checks": [
+    "iter_check.log",
+    "iter_audit.log",
+    "iter15_review_check.log"
+  ],
+  "also_passes": {
+    "numerator": 325885767109,
+    "denominator": 100000000000,
+    "checks": [
+      "iter_check_11.log",
+      "iter_audit_11.log",
+      "iter15_review_check_11.log"
+    ]
+  },
+  "lean": "lean/C7/Q1Bound.lean, theorem C7.q1_bound"
+}

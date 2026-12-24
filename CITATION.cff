@@ -1,14 +1,14 @@
 cff-version: 1.2.0
 message: "Please cite the research note and the specific version of the certificate used."
 type: software
-title: "A fifteen-round partial code for the seven-cycle"
+title: "A sixty-round partial code for the seven-cycle"
 authors:
   - family-names: Champagne
     given-names: Jason
-version: "Champagne2026-9a-iterated"
-date-released: 2026-12-22
+version: "Champagne2026-9a-sixty"
+date-released: 2026-12-24
 repository-code: "https://github.com/champagnej/c7-matching-9a"
-url: "https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-iterated/iterated"
+url: "https://github.com/champagnej/c7-matching-9a/tree/Champagne2026-9a-sixty/sixty"
 keywords:
   - Shannon capacity
   - seven-cycle

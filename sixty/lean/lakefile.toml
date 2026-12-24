@@ -1,0 +1,14 @@
+name = "C7"
+defaultTargets = ["C7"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "C7"
+
+[[lean_lib]]
+name = "C9a"
+globs = ["C9a.Defs", "C9a.PartialCode"]
